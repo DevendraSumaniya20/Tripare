@@ -46,6 +46,8 @@ export type ColorTokens = {
   badgeOnImageText: string;
   imageScrim: string;
   shadow: string;
+  tabBar: string;
+  tabBarText: string;
 };
 
 export const lightColors: ColorTokens = {
@@ -70,6 +72,8 @@ export const lightColors: ColorTokens = {
   imageScrim:
     'linear-gradient(to bottom, rgba(0,0,0,0) 40%, rgba(0,0,0,0.68) 100%)',
   shadow: 'rgba(60,40,20,0.08)',
+  tabBar: palette.ink900,
+  tabBarText: '#BDB4AD',
 };
 
 export const darkColors: ColorTokens = {
@@ -94,4 +98,6 @@ export const darkColors: ColorTokens = {
   imageScrim:
     'linear-gradient(to bottom, rgba(0,0,0,0) 40%, rgba(0,0,0,0.75) 100%)',
   shadow: 'rgba(0,0,0,0.4)',
+  tabBar: palette.night700,
+  tabBarText: palette.night300,
 };

@@ -1,9 +1,10 @@
 import { memo } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
 import { moderateScale } from 'react-native-size-matters';
 import { fontSize, radius, spacing, type ColorTokens } from '../../core/theme';
 import { useThemedStyles } from '../hooks/useTheme';
+import { LoadingImage } from './LoadingImage';
 
 export type GroupStory = { id: string; name: string; thumb: string | null };
 
@@ -64,7 +65,9 @@ export const GroupStoryRow = memo(function GroupStoryRowView({
           >
             <View style={[styles.ring, selected && styles.ringSelected]}>
               {group.thumb ? (
-                <Image source={{ uri: group.thumb }} style={styles.avatar} />
+                <View style={[styles.avatar, styles.clip]}>
+                  <LoadingImage uri={group.thumb} />
+                </View>
               ) : (
                 <View style={[styles.avatar, styles.placeholder]}>
                   <Text style={styles.placeholderText}>{group.name[0]}</Text>
@@ -104,6 +107,7 @@ const makeStyles = (c: ColorTokens) =>
       borderRadius: radius.pill,
       backgroundColor: c.surfaceMuted,
     },
+    clip: { overflow: 'hidden' },
     allAvatar: {
       backgroundColor: c.accent,
       alignItems: 'center',

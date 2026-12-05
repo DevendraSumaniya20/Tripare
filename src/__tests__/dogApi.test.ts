@@ -1,3 +1,5 @@
+import { createAsyncStorage } from '@react-native-async-storage/async-storage';
+import { loadBreeds, loadGroups } from '../data/local/catalogStorage';
 import { breedSelectors, dogApi } from '../data/remote/dogApi';
 import { makeStore } from '../presentation/store';
 
@@ -30,6 +32,8 @@ function mockFetch(handler: (url: string) => MockResponse) {
       });
     });
 }
+
+beforeEach(() => createAsyncStorage('tripare').clear());
 
 const stores: ReturnType<typeof makeStore>[] = [];
 const newStore = () => {
@@ -107,4 +111,44 @@ test('getBreedById patches the cached catalog', async () => {
 
   const cached = dogApi.endpoints.getBreeds.select()(store.getState()).data;
   expect(cached?.breeds.entities.b1?.name).toBe('Akita Inu');
+});
+
+// Lets the fire-and-forget storage write settle.
+const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+
+test('persists a successful sync for offline use', async () => {
+  mockFetch(url =>
+    url.includes('groups')
+      ? { status: 200, body: { data: [{ id: 'g1', attributes: { name: 'Working Group' } }] } }
+      : { status: 200, body: page([breed('b1', 'Akita')], 1) },
+  );
+  const store = newStore();
+
+  await store.dispatch(dogApi.endpoints.getBreeds.initiate());
+  await store.dispatch(dogApi.endpoints.getGroups.initiate());
+  await flush();
+
+  expect((await loadBreeds())?.breeds.map(b => b.name)).toEqual(['Akita']);
+  expect((await loadGroups())?.groups.map(g => g.name)).toEqual(['Working Group']);
+});
+
+test('a partial sync keeps previously saved breeds from the failed pages', async () => {
+  let failPage2 = false;
+  mockFetch(url => {
+    const n = pageNumber(url);
+    if (failPage2 && n === 2) {
+      return { status: 404, body: {} };
+    }
+    const name = failPage2 ? `Fresh ${n}` : `Old ${n}`;
+    return { status: 200, body: page([breed(`b${n}`, name)], 100) };
+  });
+
+  await newStore().dispatch(dogApi.endpoints.getBreeds.initiate());
+  await flush();
+  failPage2 = true;
+  const result = await newStore().dispatch(dogApi.endpoints.getBreeds.initiate());
+
+  const names = breedSelectors.selectAll(result.data!.breeds).map(b => b.name);
+  expect(names).toEqual(['Fresh 1', 'Fresh 3', 'Old 2']);
+  expect(result.data?.failedPages).toEqual([2]);
 });

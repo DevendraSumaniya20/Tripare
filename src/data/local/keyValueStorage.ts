@@ -3,7 +3,9 @@ import { createAsyncStorage } from '@react-native-async-storage/async-storage';
 const storage = createAsyncStorage('tripare');
 
 export const StorageKeys = {
-  lastSyncedAt: 'sync/lastSyncedAt',
+  catalogBreeds: 'catalog/breeds',
+  catalogGroups: 'catalog/groups',
+  themePreference: 'settings/themePreference',
 } as const;
 
 export type StorageKey = (typeof StorageKeys)[keyof typeof StorageKeys];

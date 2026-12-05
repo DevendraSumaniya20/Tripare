@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   RefreshControl,
   StyleSheet,
   Text,
@@ -33,11 +32,12 @@ import { GroupStoryRow, type GroupStory } from '../../components/GroupStoryRow';
 import { FilterButton } from '../../components/IconButtons';
 import { SearchBar } from '../../components/SearchBar';
 import { SectionHeader } from '../../components/SectionHeader';
+import { BreedListSkeleton, GroupStoryRowSkeleton } from '../../components/Skeleton';
 import { StatusBanner } from '../../components/StatusBanner';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useNow } from '../../hooks/useNow';
 import { useTheme, useThemedStyles } from '../../hooks/useTheme';
-import type { RootStackScreenProps } from '../../navigation/types';
+import type { TabScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store';
 import {
   clearGroups,
@@ -51,11 +51,12 @@ const GUTTER = spacing.sm;
 
 export default function BreedListScreen({
   navigation,
-}: RootStackScreenProps<'BreedList'>) {
+}: TabScreenProps<'Breeds'>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
-  const numColumns = columnsForWidth(useWindowDimensions().width);
+  const { width } = useWindowDimensions();
+  const numColumns = columnsForWidth(width);
   const isOnline = useAppSelector(state => state.network.isOnline);
   const now = useNow(60_000);
 
@@ -173,6 +174,9 @@ export default function BreedListScreen({
   const listHeader = (
     <View style={styles.listHeader}>
       {banner}
+      {stories.length === 0 && groupsQuery.isLoading && !breedsQuery.isLoading ? (
+        <GroupStoryRowSkeleton />
+      ) : null}
       {stories.length > 0 ? (
         <GroupStoryRow
           groups={stories}
@@ -192,9 +196,8 @@ export default function BreedListScreen({
   );
 
   const emptyState = breedsQuery.isLoading ? (
-    <View style={styles.loading}>
-      <ActivityIndicator color={colors.accent} />
-      <Text style={styles.loadingText}>Fetching breeds…</Text>
+    <View style={styles.skeleton}>
+      <BreedListSkeleton width={width} />
     </View>
   ) : breedsQuery.isError && !breedsQuery.data ? (
     <EmptyState
@@ -264,7 +267,7 @@ export default function BreedListScreen({
         ListEmptyComponent={emptyState}
         contentContainerStyle={{
           paddingHorizontal: spacing.lg - GUTTER / 2,
-          paddingBottom: insets.bottom + spacing.xl,
+          paddingBottom: spacing.xl,
         }}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
@@ -319,6 +322,6 @@ const makeStyles = (c: ColorTokens) =>
     },
     cell: { paddingHorizontal: GUTTER / 2 },
     cardCell: { paddingBottom: spacing.lg },
-    loading: { alignItems: 'center', paddingTop: spacing.xxl, gap: spacing.sm },
-    loadingText: { fontSize: fontSize.small, color: c.textSecondary },
+    // The skeleton brings its own gutters; cancel the list's so it lines up with real cards.
+    skeleton: { marginHorizontal: -(spacing.lg - GUTTER / 2) },
   });

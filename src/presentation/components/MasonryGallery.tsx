@@ -1,12 +1,19 @@
 import { memo, useMemo, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
 import type { BreedImage } from '../../domain/entities/Breed';
 import { fontSize, radius, spacing, type ColorTokens } from '../../core/theme';
 import { useThemedStyles } from '../hooks/useTheme';
 import { ImageViewer } from './ImageViewer';
+import { LoadingImage } from './LoadingImage';
 
-type Props = { images: readonly BreedImage[]; width: number };
+type Props = {
+  images: readonly BreedImage[];
+  width: number;
+  /** Show only the first N tiles (the viewer still pages through all photos). */
+  limit?: number;
+  onSeeAll?: () => void;
+};
 
 /** Width/height ratios cycled per photo so tiles stagger instead of lining up. */
 const TILE_ASPECTS = [0.75, 1, 1.2, 0.8, 1, 0.7];
@@ -32,15 +39,25 @@ export function layoutMasonry(
 }
 
 /** Two-column masonry grid (medium variant); tap opens the full-screen viewer. */
-export const MasonryGallery = memo(function MasonryGalleryView({ images, width }: Props) {
+export const MasonryGallery = memo(function MasonryGalleryView({
+  images,
+  width,
+  limit,
+  onSeeAll,
+}: Props) {
   const styles = useThemedStyles(makeStyles);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const gap = spacing.sm;
   const columnWidth = (width - gap * (COLUMNS - 1)) / COLUMNS;
-  const columns = useMemo(
-    () => layoutMasonry(images, columnWidth, gap),
-    [images, columnWidth, gap],
+  const shown = useMemo(
+    () => (limit === undefined ? images : images.slice(0, limit)),
+    [images, limit],
   );
+  const columns = useMemo(
+    () => layoutMasonry(shown, columnWidth, gap),
+    [shown, columnWidth, gap],
+  );
+  const hidden = images.length - shown.length;
 
   if (images.length === 0) {
     return <Text style={styles.empty}>No photos for this breed yet.</Text>;
@@ -48,9 +65,11 @@ export const MasonryGallery = memo(function MasonryGalleryView({ images, width }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.count}>
-        {images.length} {images.length === 1 ? 'photo' : 'photos'} · tap to view
-      </Text>
+      {limit === undefined ? (
+        <Text style={styles.count}>
+          {images.length} {images.length === 1 ? 'photo' : 'photos'} · tap to view
+        </Text>
+      ) : null}
       <View style={[styles.grid, { gap }]}>
         {columns.map((column, c) => (
           <View key={c} style={{ width: columnWidth, gap }}>
@@ -65,11 +84,7 @@ export const MasonryGallery = memo(function MasonryGalleryView({ images, width }
                   image.attribution.author ?? 'unknown author'
                 }`}
               >
-                <Image
-                  source={{ uri: image.medium }}
-                  style={StyleSheet.absoluteFill}
-                  resizeMode="cover"
-                />
+                <LoadingImage uri={image.medium} />
                 {image.attribution.author ? (
                   <>
                     <View style={styles.scrim} pointerEvents="none" />
@@ -83,6 +98,19 @@ export const MasonryGallery = memo(function MasonryGalleryView({ images, width }
           </View>
         ))}
       </View>
+
+      {hidden > 0 && onSeeAll ? (
+        <Ripple
+          style={styles.seeAll}
+          onPress={onSeeAll}
+          rippleContainerBorderRadius={radius.pill}
+          accessibilityRole="button"
+        >
+          <Text style={styles.seeAllText}>
+            See all {images.length} photos
+          </Text>
+        </Ripple>
+      ) : null}
 
       <ImageViewer
         images={images}
@@ -112,5 +140,14 @@ const makeStyles = (c: ColorTokens) =>
       fontSize: fontSize.caption,
       color: c.textOnImage,
     },
+    seeAll: {
+      alignItems: 'center',
+      paddingVertical: spacing.md,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: c.border,
+      backgroundColor: c.surface,
+    },
+    seeAllText: { fontSize: fontSize.small, fontWeight: '700', color: c.accent },
     empty: { fontSize: fontSize.small, color: c.textSecondary, textAlign: 'center' },
   });

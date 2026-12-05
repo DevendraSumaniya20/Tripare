@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import { store } from '../../presentation/store';
-import { setOnline } from '../../presentation/store/networkSlice';
+import { setExpensive, setOnline } from '../../presentation/store/networkSlice';
 
 export function useNetworkListener() {
   useEffect(
@@ -15,6 +15,7 @@ export function useNetworkListener() {
               state.isInternetReachable !== false,
           ),
         );
+        store.dispatch(setExpensive(state.details?.isConnectionExpensive === true));
       }),
     [],
   );

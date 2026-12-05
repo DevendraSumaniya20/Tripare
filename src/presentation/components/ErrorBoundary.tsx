@@ -1,13 +1,13 @@
 import { Component, type ComponentType, type ReactNode } from 'react';
-import { StyleSheet, View, useColorScheme } from 'react-native';
-import { darkColors, lightColors } from '../../core/theme';
+import { StyleSheet, View } from 'react-native';
+import { useTheme } from '../hooks/useTheme';
 import { EmptyState } from './EmptyState';
 
 type Props = { children: ReactNode };
 type State = { hasError: boolean };
 
 function Fallback({ onRetry }: { onRetry: () => void }) {
-  const colors = useColorScheme() === 'dark' ? darkColors : lightColors;
+  const { colors } = useTheme();
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <EmptyState

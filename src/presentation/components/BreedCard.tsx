@@ -1,10 +1,11 @@
 import { memo } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
 import type { Breed } from '../../domain/entities/Breed';
 import { SIZE_BAND_LABELS, sizeBandOf } from '../../domain/usecases/breedSize';
 import { fontSize, radius, spacing, type ColorTokens } from '../../core/theme';
 import { useTheme, useThemedStyles } from '../hooks/useTheme';
+import { LoadingImage } from './LoadingImage';
 
 type Props = {
   breed: Breed;
@@ -40,13 +41,8 @@ export const BreedCard = memo(function BreedCardView({
     >
       <View style={styles.media}>
         {image ? (
-          // key forces a fresh Image when FlashList recycles the cell, so the old photo never flashes.
-          <Image
-            key={image.id}
-            source={{ uri: image.medium }}
-            style={StyleSheet.absoluteFill}
-            resizeMode="cover"
-          />
+          // key resets the image when FlashList recycles the cell, so the old photo never flashes.
+          <LoadingImage key={image.id} uri={image.medium} />
         ) : (
           <View style={styles.placeholder}>
             <Text style={styles.placeholderText}>{breed.name[0]}</Text>

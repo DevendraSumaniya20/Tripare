@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -72,7 +72,8 @@ export default function FiltersScreen({ navigation }: RootStackScreenProps<'Filt
 
   return (
     <View style={styles.screen}>
-      <View style={styles.header}>
+      {/* iOS stack modals already sit below the status bar; Android modals are full screen. */}
+      <View style={[styles.header, Platform.OS === 'android' && { paddingTop: insets.top + spacing.md }]}>
         <Ripple
           onPress={() => navigation.goBack()}
           style={styles.headerButton}

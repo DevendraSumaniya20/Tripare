@@ -8,6 +8,11 @@ import type { Group } from '../../domain/entities/Group';
 import { BREEDS_PAGE_SIZE } from '../../core/config/api';
 import { mapBreedPage, mapBreedResponse } from '../mappers/breedMapper';
 import { mapGroupList } from '../mappers/groupMapper';
+import {
+  loadBreeds,
+  saveBreeds,
+  saveGroups,
+} from '../local/catalogStorage';
 import { dogApiBaseQuery, invalidPayloadError } from './baseQuery';
 
 export const breedsAdapter = createEntityAdapter<Breed>({
@@ -17,6 +22,9 @@ export const breedsAdapter = createEntityAdapter<Breed>({
 export const groupsAdapter = createEntityAdapter<Group>({
   sortComparer: (a, b) => a.name.localeCompare(b.name),
 });
+
+export const breedSelectors = breedsAdapter.getSelectors();
+export const groupSelectors = groupsAdapter.getSelectors();
 
 export type BreedCatalog = {
   breeds: EntityState<Breed, string>;
@@ -70,12 +78,18 @@ export const dogApi = createApi({
         const failedPages = rest
           .filter(r => r.parsed === null)
           .map(r => r.page);
-        // setAll dedupes by id, so a breed that shifts between pages is kept once.
-        const breeds = breedsAdapter.setAll(breedsAdapter.getInitialState(), [
-          ...firstPage.breeds,
-          ...rest.flatMap(r => r.parsed?.breeds ?? []),
-        ]);
-        return { data: { breeds, failedPages, fetchedAt: Date.now() } };
+        const fresh = [...firstPage.breeds, ...rest.flatMap(r => r.parsed?.breeds ?? [])];
+        // Partial sync: keep previously saved breeds the failed pages would have refreshed.
+        const saved = failedPages.length > 0 ? await loadBreeds().catch(() => null) : null;
+        // setAll/upsertMany dedupe by id, so a breed that shifts between pages is kept once.
+        const breeds = breedsAdapter.upsertMany(
+          breedsAdapter.setAll(breedsAdapter.getInitialState(), saved?.breeds ?? []),
+          fresh,
+        );
+        const fetchedAt = Date.now();
+        // Persisting is best effort: a failed write must not fail the sync.
+        saveBreeds(breedSelectors.selectAll(breeds), fetchedAt).catch(() => undefined);
+        return { data: { breeds, failedPages, fetchedAt } };
       },
       providesTags: ['Breed'],
     }),
@@ -114,11 +128,11 @@ export const dogApi = createApi({
           return { error: result.error };
         }
         const groups = mapGroupList(result.data);
-        return groups === null
-          ? { error: invalidPayloadError('groups') }
-          : {
-              data: groupsAdapter.setAll(groupsAdapter.getInitialState(), groups),
-            };
+        if (groups === null) {
+          return { error: invalidPayloadError('groups') };
+        }
+        saveGroups(groups).catch(() => undefined);
+        return { data: groupsAdapter.setAll(groupsAdapter.getInitialState(), groups) };
       },
       providesTags: ['Group'],
     }),
@@ -127,6 +141,3 @@ export const dogApi = createApi({
 
 export const { useGetBreedsQuery, useGetBreedByIdQuery, useGetGroupsQuery } =
   dogApi;
-
-export const breedSelectors = breedsAdapter.getSelectors();
-export const groupSelectors = groupsAdapter.getSelectors();

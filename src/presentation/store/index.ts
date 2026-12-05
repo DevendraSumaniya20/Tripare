@@ -3,12 +3,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import { dogApi } from '../../data/remote/dogApi';
 import filters from './filtersSlice';
 import network from './networkSlice';
+import settings from './settingsSlice';
 
 export const makeStore = () =>
   configureStore({
     reducer: {
       network,
       filters,
+      settings,
       [dogApi.reducerPath]: dogApi.reducer,
     },
     middleware: getDefaultMiddleware =>

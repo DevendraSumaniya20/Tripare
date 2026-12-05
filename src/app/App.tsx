@@ -1,16 +1,22 @@
-import { StatusBar, StyleSheet, useColorScheme } from 'react-native';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   DarkTheme,
   DefaultTheme,
   NavigationContainer,
+  type LinkingOptions,
 } from '@react-navigation/native';
 import { Provider } from 'react-redux';
 import { darkColors, lightColors, type ColorTokens } from '../core/theme';
+import { useTheme } from '../presentation/hooks/useTheme';
 import { store } from '../presentation/store';
 import RootNavigator from '../presentation/navigation/RootNavigator';
+import type { RootStackParamList } from '../presentation/navigation/types';
+import { useImagePrefetch } from './providers/useImagePrefetch';
 import { useNetworkListener } from './providers/useNetworkListener';
+import { useOfflineSync } from './providers/useOfflineSync';
+import { useThemePreferencePersistence } from './providers/useThemePreferencePersistence';
 
 const navTheme = (base: typeof DefaultTheme, c: ColorTokens) => ({
   ...base,
@@ -24,21 +30,50 @@ const navTheme = (base: typeof DefaultTheme, c: ColorTokens) => ({
   },
 });
 
+/** tripare://breeds, tripare://breed/<id>, tripare://filters, tripare://more */
+const linking: LinkingOptions<RootStackParamList> = {
+  prefixes: ['tripare://'],
+  config: {
+    screens: {
+      Tabs: { screens: { Breeds: 'breeds', More: 'more' } },
+      BreedDetail: 'breed/:breedId',
+      Filters: 'filters',
+    },
+  },
+};
+
 const lightNavTheme = navTheme(DefaultTheme, lightColors);
 const darkNavTheme = navTheme(DarkTheme, darkColors);
 
-export default function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+/** Everything that needs the store: theme, offline cache seeding, navigation. */
+function AppShell() {
   useNetworkListener();
+  const themeReady = useThemePreferencePersistence();
+  const cacheReady = useOfflineSync();
+  useImagePrefetch();
+  const { colors, isDark } = useTheme();
 
+  // Reading two small AsyncStorage keys takes milliseconds; the native splash covers it.
+  if (!themeReady || !cacheReady) {
+    return <View style={[styles.root, { backgroundColor: colors.background }]} />;
+  }
+
+  return (
+    <>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      <NavigationContainer theme={isDark ? darkNavTheme : lightNavTheme} linking={linking}>
+        <RootNavigator />
+      </NavigationContainer>
+    </>
+  );
+}
+
+export default function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <Provider store={store}>
         <SafeAreaProvider>
-          <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-          <NavigationContainer theme={isDarkMode ? darkNavTheme : lightNavTheme}>
-            <RootNavigator />
-          </NavigationContainer>
+          <AppShell />
         </SafeAreaProvider>
       </Provider>
     </GestureHandlerRootView>

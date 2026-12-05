@@ -1,8 +1,12 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-type NetworkState = { isOnline: boolean };
+type NetworkState = {
+  isOnline: boolean;
+  /** Metered connection (cellular, hotspot): skip optional downloads like image prefetch. */
+  isExpensive: boolean;
+};
 
-const initialState: NetworkState = { isOnline: true };
+const initialState: NetworkState = { isOnline: true, isExpensive: false };
 
 const networkSlice = createSlice({
   name: 'network',
@@ -11,8 +15,11 @@ const networkSlice = createSlice({
     setOnline(state, action: PayloadAction<boolean>) {
       state.isOnline = action.payload;
     },
+    setExpensive(state, action: PayloadAction<boolean>) {
+      state.isExpensive = action.payload;
+    },
   },
 });
 
-export const { setOnline } = networkSlice.actions;
+export const { setOnline, setExpensive } = networkSlice.actions;
 export default networkSlice.reducer;

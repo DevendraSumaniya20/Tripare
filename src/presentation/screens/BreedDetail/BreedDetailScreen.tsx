@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { moderateScale } from 'react-native-size-matters';
 import {
   useGetBreedByIdQuery,
   useGetBreedsQuery,
@@ -20,7 +21,9 @@ import { fontSize, radius, spacing, type ColorTokens } from '../../../core/theme
 import { Chip } from '../../components/Chip';
 import { EmptyState } from '../../components/EmptyState';
 import { BackButton } from '../../components/IconButtons';
+import { LoadingImage } from '../../components/LoadingImage';
 import { MasonryGallery } from '../../components/MasonryGallery';
+import { BreedDetailSkeleton } from '../../components/Skeleton';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { TraitScale } from '../../components/TraitScale';
 import { useTheme, useThemedStyles } from '../../hooks/useTheme';
@@ -35,6 +38,8 @@ const TABS: { value: Tab; label: string }[] = [
 ];
 
 const CONTENT_MAX_WIDTH = 720;
+const HEADER_BAR_HEIGHT = moderateScale(52);
+const BACK_SIZE = moderateScale(40);
 const EXERCISE_SCALE_MAX = 120;
 
 const capitalize = (s: string | null) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : null);
@@ -80,13 +85,14 @@ export default function BreedDetailScreen({
 
   // Falls back to the list when opened with no history (e.g. a future deep link).
   const goBack = () =>
-    navigation.canGoBack() ? navigation.goBack() : navigation.navigate('BreedList');
+    navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Tabs', { screen: 'Breeds' });
   const back = <BackButton onPress={goBack} />;
+
+  const heroHeight = Math.min(width * 1.05, 560);
 
   if (!breed) {
     return (
-      <View style={[styles.screen, styles.center, { paddingTop: insets.top }]}>
-        <View style={[styles.backFloating, { top: insets.top + spacing.sm }]}>{back}</View>
+      <View style={[styles.screen, detail.isError && styles.center]}>
         {detail.isError ? (
           <EmptyState
             title="Couldn't load this breed"
@@ -95,17 +101,21 @@ export default function BreedDetailScreen({
             onAction={detail.refetch}
           />
         ) : (
-          <ActivityIndicator color={colors.accent} />
+          <BreedDetailSkeleton heroHeight={heroHeight} />
         )}
+        <View style={[styles.backFloating, { top: insets.top + (HEADER_BAR_HEIGHT - BACK_SIZE) / 2 }]}>
+          {back}
+        </View>
       </View>
     );
   }
 
   const hero = breed.images[0];
   const band = sizeBandOf(breed);
-  const heroHeight = Math.min(width * 1.05, 560);
-  const fadeStart = heroHeight - insets.top - spacing.xxl * 2;
-  const statusBarOpacity = scrollY.interpolate({
+  // Compact header (safe-area inset + bar) fades in once the photo has scrolled under it.
+  const headerHeight = insets.top + HEADER_BAR_HEIGHT;
+  const fadeStart = heroHeight - headerHeight - spacing.xxl;
+  const headerOpacity = scrollY.interpolate({
     inputRange: [fadeStart, fadeStart + spacing.xxl],
     outputRange: [0, 1],
     extrapolate: 'clamp',
@@ -122,7 +132,11 @@ export default function BreedDetailScreen({
       >
         <View style={[styles.hero, { height: heroHeight }]}>
           {hero ? (
-            <Image source={{ uri: hero.large }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            <>
+              {/* Progressive: medium is usually cached from the list; large replaces it once loaded. */}
+              <LoadingImage uri={hero.medium} />
+              <Image source={{ uri: hero.large }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            </>
           ) : (
             <View style={styles.heroPlaceholder}>
               <Text style={styles.heroInitial}>{breed.name[0]}</Text>
@@ -158,7 +172,9 @@ export default function BreedDetailScreen({
               accessibilityLabel="Breed sections"
             />
 
-            {tab === 'overview' ? <Overview breed={breed} /> : null}
+            {tab === 'overview' ? (
+              <Overview breed={breed} width={contentWidth} onSeeAllPhotos={() => setTab('gallery')} />
+            ) : null}
             {tab === 'traits' ? <Traits breed={breed} /> : null}
             {tab === 'gallery' ? <MasonryGallery images={breed.images} width={contentWidth} /> : null}
           </View>
@@ -167,11 +183,20 @@ export default function BreedDetailScreen({
 
       <Animated.View
         pointerEvents="none"
-        style={[styles.statusBar, { height: insets.top, opacity: statusBarOpacity }]}
-      />
-      <View style={[styles.backFloating, { top: insets.top + spacing.sm }]}>{back}</View>
+        style={[
+          styles.header,
+          { height: headerHeight, paddingTop: insets.top, opacity: headerOpacity },
+        ]}
+      >
+        <Text style={styles.headerTitle} numberOfLines={1}>
+          {breed.name}
+        </Text>
+      </Animated.View>
+      <View style={[styles.backFloating, { top: insets.top + (HEADER_BAR_HEIGHT - BACK_SIZE) / 2 }]}>
+        {back}
+      </View>
       {detail.isFetching && !detail.data ? (
-        <View style={[styles.refreshing, { top: insets.top + spacing.md }]}>
+        <View style={[styles.refreshing, { top: insets.top + (HEADER_BAR_HEIGHT - 20) / 2 }]}>
           <ActivityIndicator size="small" color={colors.accent} />
         </View>
       ) : null}
@@ -222,12 +247,33 @@ function Chips({ values }: { values: readonly string[] }) {
   );
 }
 
-function Overview({ breed }: { breed: Breed }) {
+const PHOTO_PREVIEW_COUNT = 4;
+
+function Overview({
+  breed,
+  width,
+  onSeeAllPhotos,
+}: {
+  breed: Breed;
+  width: number;
+  onSeeAllPhotos: () => void;
+}) {
   const styles = useThemedStyles(makeStyles);
   const yesNo = breed.hypoallergenic === null ? null : breed.hypoallergenic ? 'Yes' : 'No';
   return (
     <View style={styles.tabBody}>
       {breed.description ? <Text style={styles.description}>{breed.description}</Text> : null}
+
+      {breed.images.length > 0 ? (
+        <Block title={`Photos · ${breed.images.length}`}>
+          <MasonryGallery
+            images={breed.images}
+            width={width}
+            limit={PHOTO_PREVIEW_COUNT}
+            onSeeAll={onSeeAllPhotos}
+          />
+        </Block>
+      ) : null}
 
       <Block title="Size">
         <View style={styles.card}>
@@ -373,6 +419,22 @@ const makeStyles = (c: ColorTokens) =>
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     muted: { fontSize: fontSize.small, color: c.textMuted },
     backFloating: { position: 'absolute', left: spacing.lg },
-    statusBar: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: c.background },
+    header: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      justifyContent: 'center',
+      paddingHorizontal: spacing.lg + BACK_SIZE + spacing.md,
+      backgroundColor: c.background,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: c.border,
+    },
+    headerTitle: {
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: c.textPrimary,
+      textAlign: 'center',
+    },
     refreshing: { position: 'absolute', right: spacing.lg },
   });
