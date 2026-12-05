@@ -14,7 +14,10 @@ React Navigation stack navigator (`@react-navigation/stack`), typed via `RootSta
 - `react-native-material-ripple` for touch feedback.
 
 ## Persistence
-_TBD_
+`@react-native-async-storage/async-storage` v3, one named database (`createAsyncStorage('tripare')`).
+`src/data/local/keyValueStorage.ts` stores JSON and validates every read with a type guard;
+corrupt or unexpected values read as missing. Repositories in `src/data/repositories` implement
+the interfaces in `src/domain/repositories`. Rationale: _TBD_
 
 ## API layer
 _TBD_
