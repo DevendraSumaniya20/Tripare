@@ -13,7 +13,11 @@ const fullResource = {
     male_height: { max: 29, min: 23 },
     female_height: { max: 29, min: 23 },
     hypoallergenic: true,
-    origin: { era: '17th century', region: 'Central Europe', country: 'Germany' },
+    origin: {
+      era: '17th century',
+      region: 'Central Europe',
+      country: 'Germany',
+    },
     coat: { type: 'wire', colors: ['black', 'gray'], length: 'short' },
     traits: {
       energy: 3,
@@ -100,7 +104,11 @@ test('tolerates the missing fields seen in the live data', () => {
 test('swaps reversed ranges and rejects unknown coat lengths', () => {
   const breed = mapBreed({
     id: 'b3',
-    attributes: { name: 'X', life: { min: 15, max: 10 }, coat: { length: 'fluffy' } },
+    attributes: {
+      name: 'X',
+      life: { min: 15, max: 10 },
+      coat: { length: 'fluffy' },
+    },
   });
   expect(breed?.lifeSpanYears).toEqual({ min: 10, max: 15 });
   expect(breed?.coat.length).toBeNull();

@@ -11,9 +11,15 @@ type Props = {
   valueLabel?: string;
 };
 
-export const TraitScale = memo(function TraitScaleView({ label, value, max, valueLabel }: Props) {
+export const TraitScale = memo(function TraitScaleView({
+  label,
+  value,
+  max,
+  valueLabel,
+}: Props) {
   const styles = useThemedStyles(makeStyles);
-  const shown = valueLabel ?? (value === null ? 'Not rated' : `${value}/${max}`);
+  const shown =
+    valueLabel ?? (value === null ? 'Not rated' : `${value}/${max}`);
 
   return (
     <View
@@ -23,14 +29,19 @@ export const TraitScale = memo(function TraitScaleView({ label, value, max, valu
     >
       <View style={styles.labels}>
         <Text style={styles.label}>{label}</Text>
-        <Text style={[styles.value, value === null && styles.valueMissing]}>{shown}</Text>
+        <Text style={[styles.value, value === null && styles.valueMissing]}>
+          {shown}
+        </Text>
       </View>
       {max === 5 ? (
         <View style={styles.segments}>
           {[1, 2, 3, 4, 5].map(step => (
             <View
               key={step}
-              style={[styles.segment, value !== null && step <= value && styles.filled]}
+              style={[
+                styles.segment,
+                value !== null && step <= value && styles.filled,
+              ]}
             />
           ))}
         </View>
@@ -52,12 +63,30 @@ const makeStyles = (c: ColorTokens) =>
   StyleSheet.create({
     row: { gap: spacing.xs + 2 },
     labels: { flexDirection: 'row', justifyContent: 'space-between' },
-    label: { fontSize: fontSize.small, color: c.textPrimary, fontWeight: '600' },
+    label: {
+      fontSize: fontSize.small,
+      color: c.textPrimary,
+      fontWeight: '600',
+    },
     value: { fontSize: fontSize.small, color: c.textSecondary },
     valueMissing: { color: c.textMuted, fontStyle: 'italic' },
     segments: { flexDirection: 'row', gap: 4 },
-    segment: { flex: 1, height: 8, borderRadius: radius.pill, backgroundColor: c.surfaceMuted },
+    segment: {
+      flex: 1,
+      height: 8,
+      borderRadius: radius.pill,
+      backgroundColor: c.surfaceMuted,
+    },
     filled: { backgroundColor: c.accent },
-    track: { height: 8, borderRadius: radius.pill, backgroundColor: c.surfaceMuted, overflow: 'hidden' },
-    fill: { height: '100%', borderRadius: radius.pill, backgroundColor: c.accent },
+    track: {
+      height: 8,
+      borderRadius: radius.pill,
+      backgroundColor: c.surfaceMuted,
+      overflow: 'hidden',
+    },
+    fill: {
+      height: '100%',
+      borderRadius: radius.pill,
+      backgroundColor: c.accent,
+    },
   });

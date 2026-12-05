@@ -2,10 +2,15 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
-export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
+export const THEME_PREFERENCES: readonly ThemePreference[] = [
+  'system',
+  'light',
+  'dark',
+];
 
 export const isThemePreference = (value: unknown): value is ThemePreference =>
-  typeof value === 'string' && (THEME_PREFERENCES as readonly string[]).includes(value);
+  typeof value === 'string' &&
+  (THEME_PREFERENCES as readonly string[]).includes(value);
 
 type SettingsState = { themePreference: ThemePreference };
 

@@ -33,7 +33,8 @@ export function buildBreedListItems(
     }
   }
 
-  const titleOf = (groupId: string) => groupNames.get(groupId) ?? UNGROUPED_TITLE;
+  const titleOf = (groupId: string) =>
+    groupNames.get(groupId) ?? UNGROUPED_TITLE;
   const orderedIds = [...sections.keys()].sort((a, b) =>
     titleOf(a).localeCompare(titleOf(b)),
   );
@@ -47,7 +48,11 @@ export function buildBreedListItems(
         title: titleOf(groupId),
         count: members.length,
       },
-      ...members.map(breed => ({ type: 'breed' as const, key: breed.id, breed })),
+      ...members.map(breed => ({
+        type: 'breed' as const,
+        key: breed.id,
+        breed,
+      })),
     ];
   });
 }

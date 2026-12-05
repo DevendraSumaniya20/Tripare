@@ -11,7 +11,12 @@ export const COAT_FILTERS: readonly CoatFilter[] = [
   'hairless',
 ];
 
-export const SIZE_BANDS: readonly SizeBand[] = ['small', 'medium', 'large', 'giant'];
+export const SIZE_BANDS: readonly SizeBand[] = [
+  'small',
+  'medium',
+  'large',
+  'giant',
+];
 
 export const FILTER_TRAITS = [
   'goodWithChildren',
@@ -58,7 +63,10 @@ const matchesCoat = (breed: Breed, coat: CoatFilter) =>
 
 /** Breeds missing the data a filter needs are excluded while that filter is active. */
 export function matchesFilters(breed: Breed, f: BreedFilters): boolean {
-  if (f.groupIds.length > 0 && !(breed.groupId && f.groupIds.includes(breed.groupId))) {
+  if (
+    f.groupIds.length > 0 &&
+    !(breed.groupId && f.groupIds.includes(breed.groupId))
+  ) {
     return false;
   }
   if (f.sizeBands.length > 0) {
@@ -70,7 +78,10 @@ export function matchesFilters(breed: Breed, f: BreedFilters): boolean {
   if (f.coats.length > 0 && !f.coats.some(c => matchesCoat(breed, c))) {
     return false;
   }
-  if (f.hypoallergenic !== 'any' && breed.hypoallergenic !== (f.hypoallergenic === 'yes')) {
+  if (
+    f.hypoallergenic !== 'any' &&
+    breed.hypoallergenic !== (f.hypoallergenic === 'yes')
+  ) {
     return false;
   }
   for (const trait of FILTER_TRAITS) {

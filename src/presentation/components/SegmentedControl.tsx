@@ -37,10 +37,16 @@ export function SegmentedControl<T extends string | number>({
             onPress={() => onChange(option.value)}
             rippleContainerBorderRadius={radius.pill}
             accessibilityRole={role}
-            accessibilityState={{ selected, checked: role === 'radio' ? selected : undefined }}
+            accessibilityState={{
+              selected,
+              checked: role === 'radio' ? selected : undefined,
+            }}
             accessibilityLabel={option.label}
           >
-            <Text style={[styles.label, selected && styles.labelSelected]} numberOfLines={1}>
+            <Text
+              style={[styles.label, selected && styles.labelSelected]}
+              numberOfLines={1}
+            >
               {option.label}
             </Text>
           </Ripple>

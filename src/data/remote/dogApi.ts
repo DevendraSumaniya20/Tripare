@@ -1,18 +1,11 @@
-import {
-  createEntityAdapter,
-  type EntityState,
-} from '@reduxjs/toolkit';
+import { createEntityAdapter, type EntityState } from '@reduxjs/toolkit';
 import { createApi } from '@reduxjs/toolkit/query/react';
 import type { Breed } from '../../domain/entities/Breed';
 import type { Group } from '../../domain/entities/Group';
 import { BREEDS_PAGE_SIZE } from '../../core/config/api';
 import { mapBreedPage, mapBreedResponse } from '../mappers/breedMapper';
 import { mapGroupList } from '../mappers/groupMapper';
-import {
-  loadBreeds,
-  saveBreeds,
-  saveGroups,
-} from '../local/catalogStorage';
+import { loadBreeds, saveBreeds, saveGroups } from '../local/catalogStorage';
 import { dogApiBaseQuery, invalidPayloadError } from './baseQuery';
 
 export const breedsAdapter = createEntityAdapter<Breed>({
@@ -78,17 +71,26 @@ export const dogApi = createApi({
         const failedPages = rest
           .filter(r => r.parsed === null)
           .map(r => r.page);
-        const fresh = [...firstPage.breeds, ...rest.flatMap(r => r.parsed?.breeds ?? [])];
+        const fresh = [
+          ...firstPage.breeds,
+          ...rest.flatMap(r => r.parsed?.breeds ?? []),
+        ];
         // Partial sync: keep previously saved breeds the failed pages would have refreshed.
-        const saved = failedPages.length > 0 ? await loadBreeds().catch(() => null) : null;
+        const saved =
+          failedPages.length > 0 ? await loadBreeds().catch(() => null) : null;
         // setAll/upsertMany dedupe by id, so a breed that shifts between pages is kept once.
         const breeds = breedsAdapter.upsertMany(
-          breedsAdapter.setAll(breedsAdapter.getInitialState(), saved?.breeds ?? []),
+          breedsAdapter.setAll(
+            breedsAdapter.getInitialState(),
+            saved?.breeds ?? [],
+          ),
           fresh,
         );
         const fetchedAt = Date.now();
         // Persisting is best effort: a failed write must not fail the sync.
-        saveBreeds(breedSelectors.selectAll(breeds), fetchedAt).catch(() => undefined);
+        saveBreeds(breedSelectors.selectAll(breeds), fetchedAt).catch(
+          () => undefined,
+        );
         return { data: { breeds, failedPages, fetchedAt } };
       },
       providesTags: ['Breed'],
@@ -132,7 +134,9 @@ export const dogApi = createApi({
           return { error: invalidPayloadError('groups') };
         }
         saveGroups(groups).catch(() => undefined);
-        return { data: groupsAdapter.setAll(groupsAdapter.getInitialState(), groups) };
+        return {
+          data: groupsAdapter.setAll(groupsAdapter.getInitialState(), groups),
+        };
       },
       providesTags: ['Group'],
     }),

@@ -17,6 +17,8 @@ export async function prefetchAll(
       }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(concurrency, urls.length) }, worker));
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, urls.length) }, worker),
+  );
   return succeeded;
 }

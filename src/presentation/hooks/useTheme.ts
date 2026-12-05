@@ -7,7 +7,8 @@ import { useAppSelector } from '../store';
 export function useTheme(): { colors: ColorTokens; isDark: boolean } {
   const preference = useAppSelector(state => state.settings.themePreference);
   const system = useColorScheme();
-  const isDark = preference === 'system' ? system === 'dark' : preference === 'dark';
+  const isDark =
+    preference === 'system' ? system === 'dark' : preference === 'dark';
   return { colors: isDark ? darkColors : lightColors, isDark };
 }
 

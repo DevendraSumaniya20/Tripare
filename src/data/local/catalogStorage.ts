@@ -6,7 +6,11 @@ import { readJson, StorageKeys, writeJson } from './keyValueStorage';
 /** Bump when the Breed/Group shape changes; older snapshots are then ignored and refetched. */
 export const CATALOG_SCHEMA_VERSION = 1;
 
-export type StoredBreeds = { version: number; savedAt: number; breeds: Breed[] };
+export type StoredBreeds = {
+  version: number;
+  savedAt: number;
+  breeds: Breed[];
+};
 export type StoredGroups = { version: number; groups: Group[] };
 
 // Light shape check: the payload was written by this app, so id + name per row is enough
@@ -27,7 +31,8 @@ const isStoredGroups = (v: unknown): v is StoredGroups =>
   Array.isArray(v.groups) &&
   v.groups.every(hasIdAndName);
 
-export const loadBreeds = () => readJson(StorageKeys.catalogBreeds, isStoredBreeds);
+export const loadBreeds = () =>
+  readJson(StorageKeys.catalogBreeds, isStoredBreeds);
 
 export const saveBreeds = (breeds: Breed[], savedAt: number) =>
   writeJson(StorageKeys.catalogBreeds, {
@@ -36,7 +41,8 @@ export const saveBreeds = (breeds: Breed[], savedAt: number) =>
     breeds,
   } satisfies StoredBreeds);
 
-export const loadGroups = () => readJson(StorageKeys.catalogGroups, isStoredGroups);
+export const loadGroups = () =>
+  readJson(StorageKeys.catalogGroups, isStoredGroups);
 
 export const saveGroups = (groups: Group[]) =>
   writeJson(StorageKeys.catalogGroups, {

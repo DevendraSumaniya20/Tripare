@@ -8,7 +8,12 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { columnsForWidth, radius, spacing, type ColorTokens } from '../../core/theme';
+import {
+  columnsForWidth,
+  radius,
+  spacing,
+  type ColorTokens,
+} from '../../core/theme';
 import { useTheme, useThemedStyles } from '../hooks/useTheme';
 
 // One shared pulse for every skeleton on screen: a single native-driver loop, not one per block.
@@ -16,11 +21,24 @@ const pulse = new Animated.Value(0);
 let running = 0;
 const loop = Animated.loop(
   Animated.sequence([
-    Animated.timing(pulse, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-    Animated.timing(pulse, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+    Animated.timing(pulse, {
+      toValue: 1,
+      duration: 700,
+      easing: Easing.inOut(Easing.ease),
+      useNativeDriver: true,
+    }),
+    Animated.timing(pulse, {
+      toValue: 0,
+      duration: 700,
+      easing: Easing.inOut(Easing.ease),
+      useNativeDriver: true,
+    }),
   ]),
 );
-const opacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] });
+const opacity = pulse.interpolate({
+  inputRange: [0, 1],
+  outputRange: [0.45, 1],
+});
 
 function usePulse() {
   useEffect(() => {
@@ -42,13 +60,24 @@ type BlockProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function Skeleton({ width = '100%', height = 12, round = radius.sm, style }: BlockProps) {
+export function Skeleton({
+  width = '100%',
+  height = 12,
+  round = radius.sm,
+  style,
+}: BlockProps) {
   const { colors } = useTheme();
   usePulse();
   return (
     <Animated.View
       style={[
-        { width, height, borderRadius: round, backgroundColor: colors.surfaceMuted, opacity },
+        {
+          width,
+          height,
+          borderRadius: round,
+          backgroundColor: colors.surfaceMuted,
+          opacity,
+        },
         style,
       ]}
     />
@@ -56,7 +85,13 @@ export function Skeleton({ width = '100%', height = 12, round = radius.sm, style
 }
 
 /** Wraps a skeleton layout and hides it from screen readers, announcing "Loading" instead. */
-function SkeletonGroup({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+function SkeletonGroup({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
   return (
     <View
       style={style}
@@ -110,7 +145,13 @@ export function BreedListSkeleton({ width }: { width: number }) {
       </View>
       <View style={styles.grid}>
         {Array.from({ length: columns * 2 }, (_, i) => (
-          <View key={i} style={{ width: `${100 / columns}%`, paddingHorizontal: spacing.sm / 2 }}>
+          <View
+            key={i}
+            style={{
+              width: `${100 / columns}%`,
+              paddingHorizontal: spacing.sm / 2,
+            }}
+          >
             <BreedCardSkeleton />
           </View>
         ))}
@@ -139,10 +180,25 @@ export function BreedDetailSkeleton({ heroHeight }: { heroHeight: number }) {
 
 const makeStyles = (c: ColorTokens) =>
   StyleSheet.create({
-    card: { borderRadius: radius.lg, backgroundColor: c.surface, paddingBottom: spacing.sm, marginBottom: spacing.lg },
+    card: {
+      borderRadius: radius.lg,
+      backgroundColor: c.surface,
+      paddingBottom: spacing.sm,
+      marginBottom: spacing.lg,
+    },
     cardMedia: { aspectRatio: 3 / 4 },
-    cardFooter: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.md, paddingTop: spacing.sm },
-    storyRow: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.lg, overflow: 'hidden' },
+    cardFooter: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.sm,
+    },
+    storyRow: {
+      flexDirection: 'row',
+      gap: spacing.md,
+      paddingHorizontal: spacing.lg,
+      overflow: 'hidden',
+    },
     story: { alignItems: 'center', gap: spacing.xs },
     sectionHeader: {
       flexDirection: 'row',
@@ -152,7 +208,11 @@ const makeStyles = (c: ColorTokens) =>
       paddingTop: spacing.xl,
       paddingBottom: spacing.md,
     },
-    grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.lg - spacing.sm / 2 },
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      paddingHorizontal: spacing.lg - spacing.sm / 2,
+    },
     detail: { flex: 1, backgroundColor: c.background },
     detailBody: { padding: spacing.lg, gap: spacing.md },
   });

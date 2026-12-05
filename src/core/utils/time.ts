@@ -2,7 +2,8 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'} ago`;
+const plural = (n: number, unit: string) =>
+  `${n} ${unit}${n === 1 ? '' : 's'} ago`;
 
 export function formatRelativeTime(timestamp: number, now: number): string {
   const diff = Math.max(0, now - timestamp);

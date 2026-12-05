@@ -11,11 +11,12 @@ export function useNetworkListener() {
         // null means "unknown yet": treat as online until proven otherwise.
         store.dispatch(
           setOnline(
-            state.isConnected !== false &&
-              state.isInternetReachable !== false,
+            state.isConnected !== false && state.isInternetReachable !== false,
           ),
         );
-        store.dispatch(setExpensive(state.details?.isConnectionExpensive === true));
+        store.dispatch(
+          setExpensive(state.details?.isConnectionExpensive === true),
+        );
       }),
     [],
   );

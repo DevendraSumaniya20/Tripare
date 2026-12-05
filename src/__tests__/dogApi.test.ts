@@ -67,9 +67,9 @@ test('merges all pages into one sorted, de-duplicated catalog', async () => {
 
   expect(fetchSpy).toHaveBeenCalledTimes(3);
   expect(result.data?.failedPages).toEqual([]);
-  expect(breedSelectors.selectAll(result.data!.breeds).map(b => b.name)).toEqual(
-    ['Akita', 'Beagle', 'Collie', 'Dalmatian'],
-  );
+  expect(
+    breedSelectors.selectAll(result.data!.breeds).map(b => b.name),
+  ).toEqual(['Akita', 'Beagle', 'Collie', 'Dalmatian']);
 });
 
 test('returns a partial catalog when a later page fails', async () => {
@@ -119,7 +119,10 @@ const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0));
 test('persists a successful sync for offline use', async () => {
   mockFetch(url =>
     url.includes('groups')
-      ? { status: 200, body: { data: [{ id: 'g1', attributes: { name: 'Working Group' } }] } }
+      ? {
+          status: 200,
+          body: { data: [{ id: 'g1', attributes: { name: 'Working Group' } }] },
+        }
       : { status: 200, body: page([breed('b1', 'Akita')], 1) },
   );
   const store = newStore();
@@ -129,7 +132,9 @@ test('persists a successful sync for offline use', async () => {
   await flush();
 
   expect((await loadBreeds())?.breeds.map(b => b.name)).toEqual(['Akita']);
-  expect((await loadGroups())?.groups.map(g => g.name)).toEqual(['Working Group']);
+  expect((await loadGroups())?.groups.map(g => g.name)).toEqual([
+    'Working Group',
+  ]);
 });
 
 test('a partial sync keeps previously saved breeds from the failed pages', async () => {
@@ -146,7 +151,9 @@ test('a partial sync keeps previously saved breeds from the failed pages', async
   await newStore().dispatch(dogApi.endpoints.getBreeds.initiate());
   await flush();
   failPage2 = true;
-  const result = await newStore().dispatch(dogApi.endpoints.getBreeds.initiate());
+  const result = await newStore().dispatch(
+    dogApi.endpoints.getBreeds.initiate(),
+  );
 
   const names = breedSelectors.selectAll(result.data!.breeds).map(b => b.name);
   expect(names).toEqual(['Fresh 1', 'Fresh 3', 'Old 2']);

@@ -33,7 +33,10 @@ const filtersSlice = createSlice({
     setHypoallergenic(state, action: PayloadAction<HypoallergenicFilter>) {
       state.hypoallergenic = action.payload;
     },
-    setTraitMin(state, action: PayloadAction<{ trait: FilterTrait; min: number }>) {
+    setTraitMin(
+      state,
+      action: PayloadAction<{ trait: FilterTrait; min: number }>,
+    ) {
       state.traitMin[action.payload.trait] = action.payload.min;
     },
     /** Resets the filter sheet's categories; keeps search and groups. */

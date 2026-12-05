@@ -16,9 +16,9 @@ const More = withErrorBoundary(MoreScreen);
 const BreedDetail = withErrorBoundary(BreedDetailScreen);
 const Filters = withErrorBoundary(FiltersScreen);
 
-const renderTabBar: React.ComponentProps<typeof Tab.Navigator>['tabBar'] = props => (
-  <FloatingTabBar {...props} />
-);
+const renderTabBar: React.ComponentProps<
+  typeof Tab.Navigator
+>['tabBar'] = props => <FloatingTabBar {...props} />;
 
 function Tabs() {
   return (
@@ -34,7 +34,11 @@ export default function RootNavigator() {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs" component={Tabs} />
       <Stack.Screen name="BreedDetail" component={BreedDetail} />
-      <Stack.Screen name="Filters" component={Filters} options={{ presentation: 'modal' }} />
+      <Stack.Screen
+        name="Filters"
+        component={Filters}
+        options={{ presentation: 'modal' }}
+      />
     </Stack.Navigator>
   );
 }

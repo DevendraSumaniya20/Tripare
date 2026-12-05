@@ -11,10 +11,17 @@ type Props = {
   selected?: boolean;
 };
 
-export const Chip = memo(function ChipView({ label, onPress, selected = false }: Props) {
+export const Chip = memo(function ChipView({
+  label,
+  onPress,
+  selected = false,
+}: Props) {
   const styles = useThemedStyles(makeStyles);
   const content = (
-    <Text style={[styles.text, selected && styles.textSelected]} numberOfLines={1}>
+    <Text
+      style={[styles.text, selected && styles.textSelected]}
+      numberOfLines={1}
+    >
       {label}
     </Text>
   );
@@ -51,6 +58,10 @@ const makeStyles = (c: ColorTokens) =>
       paddingVertical: spacing.sm,
     },
     selected: { backgroundColor: c.accent, borderColor: c.accent },
-    text: { fontSize: fontSize.small, color: c.textSecondary, textTransform: 'capitalize' },
+    text: {
+      fontSize: fontSize.small,
+      color: c.textSecondary,
+      textTransform: 'capitalize',
+    },
     textSelected: { color: c.textOnAccent, fontWeight: '600' },
   });

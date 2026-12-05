@@ -19,7 +19,10 @@ export const makeStore = () =>
         // (already immutable via Immer) and the sync action carrying it push them past their 32ms
         // budget, so skip the cache and allow more time for the catalog-sized actions.
         immutableCheck: { ignoredPaths: [dogApi.reducerPath], warnAfter: 128 },
-        serializableCheck: { ignoredPaths: [dogApi.reducerPath], warnAfter: 128 },
+        serializableCheck: {
+          ignoredPaths: [dogApi.reducerPath],
+          warnAfter: 128,
+        },
       }).concat(dogApi.middleware),
   });
 

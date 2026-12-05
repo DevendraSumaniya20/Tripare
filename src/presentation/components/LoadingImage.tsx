@@ -12,11 +12,17 @@ type Props = {
  * Fills its parent; shows a pulsing skeleton until the photo has loaded.
  * Give it `key={image.id}` inside recycled lists so state resets per photo.
  */
-export function LoadingImage({ uri, resizeMode = 'cover', accessibilityLabel }: Props) {
+export function LoadingImage({
+  uri,
+  resizeMode = 'cover',
+  accessibilityLabel,
+}: Props) {
   const [loaded, setLoaded] = useState(false);
   return (
     <>
-      {loaded ? null : <Skeleton height="100%" round={0} style={StyleSheet.absoluteFill} />}
+      {loaded ? null : (
+        <Skeleton height="100%" round={0} style={StyleSheet.absoluteFill} />
+      )}
       <Image
         source={{ uri }}
         style={StyleSheet.absoluteFill}

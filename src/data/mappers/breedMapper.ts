@@ -15,7 +15,12 @@ import {
   isObject,
 } from '../../core/utils/guards';
 
-const COAT_LENGTHS: readonly CoatLength[] = ['short', 'medium', 'long', 'hairless'];
+const COAT_LENGTHS: readonly CoatLength[] = [
+  'short',
+  'medium',
+  'long',
+  'hairless',
+];
 
 const isCoatLength = (value: string | null): value is CoatLength =>
   value !== null && (COAT_LENGTHS as readonly string[]).includes(value);

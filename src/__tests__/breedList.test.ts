@@ -44,7 +44,11 @@ const breeds = [
 describe('buildBreedListItems', () => {
   test('sections by group name with header counts', () => {
     const items = buildBreedListItems(breeds, groups, EMPTY_FILTERS);
-    expect(items.map(i => (i.type === 'header' ? `# ${i.title} ${i.count}` : i.breed.name))).toEqual([
+    expect(
+      items.map(i =>
+        i.type === 'header' ? `# ${i.title} ${i.count}` : i.breed.name,
+      ),
+    ).toEqual([
       '# Herding Group 1',
       'Border Collie',
       '# Other 1',
@@ -61,11 +65,15 @@ describe('buildBreedListItems', () => {
       query: 'chi',
       groupIds: ['g-toy'],
     });
-    expect(items.filter(i => i.type === 'breed').map(i => i.key)).toEqual(['3']);
+    expect(items.filter(i => i.type === 'breed').map(i => i.key)).toEqual([
+      '3',
+    ]);
   });
 
   test('returns no items when nothing matches', () => {
-    expect(buildBreedListItems(breeds, groups, { ...EMPTY_FILTERS, query: 'zzz' })).toEqual([]);
+    expect(
+      buildBreedListItems(breeds, groups, { ...EMPTY_FILTERS, query: 'zzz' }),
+    ).toEqual([]);
   });
 });
 
@@ -101,17 +109,28 @@ describe('matchesFilters', () => {
     female_weight: { min: 25, max: 32 },
     hypoallergenic: false,
     coat: { type: 'double', length: 'short' },
-    traits: { good_with_children: 5, good_with_dogs: 5, good_with_strangers: 5 },
+    traits: {
+      good_with_children: 5,
+      good_with_dogs: 5,
+      good_with_strangers: 5,
+    },
   });
   const schnauzer = make('sch', 'Miniature Schnauzer', 'g-terrier', {
     male_weight: { min: 5, max: 8 },
     female_weight: { min: 5, max: 8 },
     hypoallergenic: true,
     coat: { type: 'wire', length: 'medium' },
-    traits: { good_with_children: 3, good_with_dogs: 3, good_with_strangers: 3 },
+    traits: {
+      good_with_children: 3,
+      good_with_dogs: 3,
+      good_with_strangers: 3,
+    },
   });
   const sparse = make('x', 'Sparse', null);
-  const with_ = (patch: Partial<BreedFilters>) => ({ ...EMPTY_FILTERS, ...patch });
+  const with_ = (patch: Partial<BreedFilters>) => ({
+    ...EMPTY_FILTERS,
+    ...patch,
+  });
   const pick = (f: BreedFilters) =>
     [lab, schnauzer, sparse].filter(b => matchesFilters(b, f)).map(b => b.id);
 
@@ -121,7 +140,10 @@ describe('matchesFilters', () => {
 
   test('size is OR within the category and excludes unknown sizes', () => {
     expect(pick(with_({ sizeBands: ['small'] }))).toEqual(['sch']);
-    expect(pick(with_({ sizeBands: ['small', 'large'] }))).toEqual(['lab', 'sch']);
+    expect(pick(with_({ sizeBands: ['small', 'large'] }))).toEqual([
+      'lab',
+      'sch',
+    ]);
   });
 
   test('wire matches coat type, other coats match length', () => {
@@ -140,6 +162,8 @@ describe('matchesFilters', () => {
     });
     expect(pick(f)).toEqual(['lab']);
     expect(pick({ ...f, hypoallergenic: 'yes' })).toEqual([]);
-    expect(activeFilterCount({ ...f, hypoallergenic: 'yes', groupIds: ['g'] })).toBe(2);
+    expect(
+      activeFilterCount({ ...f, hypoallergenic: 'yes', groupIds: ['g'] }),
+    ).toBe(2);
   });
 });

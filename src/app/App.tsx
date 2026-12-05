@@ -1,6 +1,9 @@
 import { StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import {
   DarkTheme,
   DefaultTheme,
@@ -8,7 +11,12 @@ import {
   type LinkingOptions,
 } from '@react-navigation/native';
 import { Provider } from 'react-redux';
-import { darkColors, lightColors, spacing, type ColorTokens } from '../core/theme';
+import {
+  darkColors,
+  lightColors,
+  spacing,
+  type ColorTokens,
+} from '../core/theme';
 import { BreedListSkeleton } from '../presentation/components/Skeleton';
 import { useTheme } from '../presentation/hooks/useTheme';
 import { store } from '../presentation/store';
@@ -62,7 +70,10 @@ function AppShell() {
       <View
         style={[
           styles.root,
-          { backgroundColor: colors.background, paddingTop: insets.top + spacing.xxl * 4 },
+          {
+            backgroundColor: colors.background,
+            paddingTop: insets.top + spacing.xxl * 4,
+          },
         ]}
       >
         <BreedListSkeleton width={width} />
@@ -73,7 +84,10 @@ function AppShell() {
   return (
     <>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-      <NavigationContainer theme={isDark ? darkNavTheme : lightNavTheme} linking={linking}>
+      <NavigationContainer
+        theme={isDark ? darkNavTheme : lightNavTheme}
+        linking={linking}
+      >
         <RootNavigator />
       </NavigationContainer>
     </>
