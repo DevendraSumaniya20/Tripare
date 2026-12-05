@@ -158,7 +158,10 @@ attribution. The cost is per-row richness, not row count.
 ## UI
 
 - **Theme:** `src/core/theme/colors.ts` holds light and dark tokens: a warm off-white canvas, white cards and
-  one orange accent. Users pick **System / Light / Dark** on the More tab. The choice persists, and System
+  one orange accent, tuned per theme for contrast (WCAG AA):
+  - Light: burnt orange `#C2481A`. White text on it is 4.96:1; as text on the cream background, 4.65:1.
+  - Dark: soft orange `#FF9A66` with dark ink on it (8.2:1); as text on the near-black background, 9.0:1.
+  - The first orange (`#F2844F`) scored only 2.4–2.6:1 and was hard to read. Users pick **System / Light / Dark** on the More tab. The choice persists, and System
   follows the device.
 - **Sizing:** `react-native-size-matters` (`moderateScale`) for responsive spacing and type.
 - **Touch feedback:** `react-native-material-ripple`.
