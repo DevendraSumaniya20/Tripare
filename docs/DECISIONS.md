@@ -4,7 +4,14 @@
 Bare React Native (React Native CLI) + TypeScript strict mode.
 
 ## State management
-_TBD_
+Redux Toolkit + react-redux. Rationale: _TBD_
+
+## Navigation
+React Navigation stack navigator (`@react-navigation/stack`), typed via `RootStackParamList`.
+
+## UI utilities
+- `react-native-size-matters` for scaled sizing (`ScaledSheet`, `@s` / `@vs` / `@ms`).
+- `react-native-material-ripple` for touch feedback.
 
 ## Persistence
 _TBD_

@@ -27,11 +27,11 @@ Data flow: **API → Cache (local DB) → UI**. The UI always reads from the loc
 
 ```
 src/
-├── app/            # Composition root: App.tsx, providers, navigation
+├── app/            # Composition root: App.tsx, providers (store, navigation container, network listener)
 ├── core/           # Cross-cutting: config, errors, utils, theme
 ├── domain/         # Pure TS: entities, repository interfaces, use cases
 ├── data/           # remote (API client, DTOs), local (DB), mappers, repository impls
-├── presentation/   # screens, components, hooks, store
+├── presentation/   # navigation (typed stack), screens, components, hooks, store (Redux Toolkit)
 └── __tests__/
 ```
 
