@@ -87,13 +87,14 @@ SQLite (e.g. `op-sqlite`) would win.
 |---|---|---|---|
 | thumb | 200×200, ~20 KB | group avatars | on demand |
 | medium | 450×600, ~60 KB | list cards, masonry tiles, hero placeholder | **prefetched after each sync** |
-| large | 900×1200, ~195 KB | detail hero, full-screen viewer | on demand only |
+| large | 900×1200, ~195 KB | detail hero carousel, full-screen viewer | on demand only |
 
 - **Prefetch:** after each sync, the first photo of every breed is prefetched in `medium` (~17 MB for 283
   breeds), 4 at a time, so the list has photos offline. It's skipped on metered connections
   (NetInfo `isConnectionExpensive`).
-- **Upgrade:** the detail hero shows the cached `medium` immediately and the `large` loads over it
-  (progressive).
+- **Upgrade:** each slide of the detail hero carousel shows the cached `medium` immediately and the
+  `large` loads over it (progressive). The carousel renders at most 3 slides at a time (`windowSize`),
+  so only the visible photo and its neighbours are decoded.
 - **Size limits (native):**
   - iOS: `URLCache.shared` capped at 30 MB memory / 150 MB disk (`AppDelegate.swift`). RN's image loader
     uses that session cache.
@@ -130,6 +131,15 @@ attribution. The cost is per-row richness, not row count.
   "Try again" fallback.
 - Network and parse errors surface as banners or empty states. Persistence failures are swallowed:
   the app falls back to the network.
+
+## Detail hero carousel
+
+- The header photo auto-advances every 4 s through all of the breed's photos and loops back to the first
+  (`src/presentation/components/HeroCarousel.tsx`).
+- Swiping still works: autoplay pauses while the user touches it, and the 4 s timer restarts after a swipe.
+- It also stops when the screen loses focus, while the full-screen viewer is open, and entirely when the OS
+  **Reduce Motion** setting is on.
+- Tapping a slide opens the full-screen viewer at that photo with its attribution.
 
 ## Filters
 

@@ -76,7 +76,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   4. Merge partial failures over the old snapshot.
   5. Show "Last synced 2 hours ago" and offline / partial-failure banners.
 - **Images:** list cards use the `medium` variant (450×600), prefetched after each sync on non-metered
-  connections so the list has photos offline. `large` loads on demand for the detail hero and the full-screen
+  connections so the list has photos offline. `large` loads on demand for the detail hero carousel and the full-screen
   viewer. The native disk caches are capped at 150 MB on both platforms.
 
 All decisions and trade-offs: [docs/DECISIONS.md](docs/DECISIONS.md).
@@ -94,11 +94,11 @@ Full breakdown, methodology and open items: [docs/PERFORMANCE.md](docs/PERFORMAN
 
 ## Testing
 
-- **Jest** (`src/__tests__`, 30 tests):
+- **Jest** (`src/__tests__`, 31 tests):
   - mappers against the real data's gaps;
   - filter combinations;
   - the 6-page merge, persistence and partial-sync merge;
-  - masonry layout and prefetch pool;
+  - masonry layout, hero carousel paging and prefetch pool;
   - app flows: online, offline start from saved data, theme switch.
 - **Maestro E2E** (`.maestro/`): search → open a breed → traits → gallery → photo viewer, plus an Android
   offline cold-start flow. `screenshots.yaml` regenerates the images above.

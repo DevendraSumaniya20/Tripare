@@ -99,5 +99,5 @@ src/
 |---|---|---|
 | Breed list | Tabs › Breeds (`tripare://breeds`) | debounced search, group "story" row, filter button + badge, sectioned FlashList grid, pull to refresh, sync label, offline / partial-failure banners, skeletons |
 | Filters | modal (`tripare://filters`) | groups, size bands, coat, hypoallergenic, minimum trait scores, live "Show N breeds" |
-| Breed detail | stack (`tripare://breed/<id>`) | progressive hero, Overview / Traits / Gallery tabs, masonry photos, full-screen viewer with attribution, safe-area header that fades in on scroll |
+| Breed detail | stack (`tripare://breed/<id>`) | auto-scrolling photo carousel header, Overview / Traits / Gallery tabs, masonry photos, full-screen viewer with attribution, safe-area header that fades in on scroll |
 | More | Tabs › More (`tripare://more`) | System / Light / Dark theme, offline data stats, Sync now, data credits |
