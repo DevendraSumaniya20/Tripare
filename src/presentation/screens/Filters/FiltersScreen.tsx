@@ -1,13 +1,7 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  breedSelectors,
-  groupSelectors,
-  useGetBreedsQuery,
-  useGetGroupsQuery,
-} from '../../../data/remote/dogApi';
 import {
   COAT_FILTERS,
   FILTER_TRAITS,
@@ -26,7 +20,9 @@ import {
   type ColorTokens,
 } from '../../../core/theme';
 import { Chip } from '../../components/Chip';
+import { Section } from '../../components/Section';
 import { SegmentedControl } from '../../components/SegmentedControl';
+import { useCatalog } from '../../hooks/useCatalog';
 import { useTheme, useThemedStyles } from '../../hooks/useTheme';
 import { COAT_LABELS, FILTER_TRAIT_LABELS } from '../../labels';
 import type { RootStackScreenProps } from '../../navigation/types';
@@ -63,17 +59,8 @@ export default function FiltersScreen({
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
   const filters = useAppSelector(state => state.filters);
-  const { data: catalog } = useGetBreedsQuery();
-  const { data: groupData } = useGetGroupsQuery();
+  const { breeds, groups } = useCatalog();
 
-  const breeds = useMemo(
-    () => (catalog ? breedSelectors.selectAll(catalog.breeds) : []),
-    [catalog],
-  );
-  const groups = useMemo(
-    () => (groupData ? groupSelectors.selectAll(groupData) : []),
-    [groupData],
-  );
   const matchCount = useMemo(
     () => breeds.filter(b => matchesFilters(b, filters)).length,
     [breeds, filters],
@@ -213,25 +200,6 @@ export default function FiltersScreen({
   );
 }
 
-function Section({
-  title,
-  hint,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  children: ReactNode;
-}) {
-  const styles = useThemedStyles(makeStyles);
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
-      <View style={styles.sectionBody}>{children}</View>
-    </View>
-  );
-}
-
 const makeStyles = (c: ColorTokens) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.background },
@@ -263,14 +231,6 @@ const makeStyles = (c: ColorTokens) =>
     },
     resetDisabled: { color: c.textMuted },
     content: { padding: spacing.lg, gap: spacing.xl },
-    section: { gap: spacing.xs },
-    sectionTitle: {
-      fontSize: fontSize.body,
-      fontWeight: '700',
-      color: c.textPrimary,
-    },
-    hint: { fontSize: fontSize.caption, color: c.textMuted },
-    sectionBody: { marginTop: spacing.sm, gap: spacing.md },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     traitRow: { gap: spacing.sm },
     traitLabel: { fontSize: fontSize.small, color: c.textSecondary },

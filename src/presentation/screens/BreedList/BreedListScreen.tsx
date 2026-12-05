@@ -9,12 +9,6 @@ import {
 import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  breedSelectors,
-  groupSelectors,
-  useGetBreedsQuery,
-  useGetGroupsQuery,
-} from '../../../data/remote/dogApi';
-import {
   buildBreedListItems,
   type BreedListItem,
 } from '../../../domain/usecases/breedList';
@@ -39,6 +33,7 @@ import {
   GroupStoryRowSkeleton,
 } from '../../components/Skeleton';
 import { StatusBanner } from '../../components/StatusBanner';
+import { useCatalog } from '../../hooks/useCatalog';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useNow } from '../../hooks/useNow';
 import { useTheme, useThemedStyles } from '../../hooks/useTheme';
@@ -65,8 +60,7 @@ export default function BreedListScreen({
   const isOnline = useAppSelector(state => state.network.isOnline);
   const now = useNow(60_000);
 
-  const breedsQuery = useGetBreedsQuery();
-  const groupsQuery = useGetGroupsQuery();
+  const { breeds, groups, breedsQuery, groupsQuery } = useCatalog();
 
   const dispatch = useAppDispatch();
   const filters = useAppSelector(state => state.filters);
@@ -78,15 +72,6 @@ export default function BreedListScreen({
     dispatch(setQuery(debouncedQuery));
   }, [dispatch, debouncedQuery]);
 
-  const breeds = useMemo(
-    () =>
-      breedsQuery.data ? breedSelectors.selectAll(breedsQuery.data.breeds) : [],
-    [breedsQuery.data],
-  );
-  const groups = useMemo(
-    () => (groupsQuery.data ? groupSelectors.selectAll(groupsQuery.data) : []),
-    [groupsQuery.data],
-  );
   const groupNames = useMemo(
     () => new Map(groups.map(g => [g.id, g.name])),
     [groups],

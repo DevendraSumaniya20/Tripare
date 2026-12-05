@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -31,6 +31,7 @@ import {
   type ColorTokens,
 } from '../../../core/theme';
 import { Chip } from '../../components/Chip';
+import { Card, InfoRow, Section } from '../../components/Section';
 import { EmptyState } from '../../components/EmptyState';
 import { BackButton } from '../../components/IconButtons';
 import { HeroCarousel } from '../../components/HeroCarousel';
@@ -282,26 +283,6 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function Block({ title, children }: { title: string; children: ReactNode }) {
-  const styles = useThemedStyles(makeStyles);
-  return (
-    <View style={styles.block}>
-      <Text style={styles.blockTitle}>{title}</Text>
-      {children}
-    </View>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string | null }) {
-  const styles = useThemedStyles(makeStyles);
-  return (
-    <View style={styles.infoRow}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue}>{value ?? '—'}</Text>
-    </View>
-  );
-}
-
 function Chips({ values }: { values: readonly string[] }) {
   const styles = useThemedStyles(makeStyles);
   return values.length === 0 ? (
@@ -336,59 +317,65 @@ function Overview({
       ) : null}
 
       {breed.images.length > 0 ? (
-        <Block title={`Photos · ${breed.images.length}`}>
+        <Section title={`Photos · ${breed.images.length}`}>
           <MasonryGallery
             images={breed.images}
             width={width}
             limit={PHOTO_PREVIEW_COUNT}
             onSeeAll={onSeeAllPhotos}
           />
-        </Block>
+        </Section>
       ) : null}
 
-      <Block title="Size">
-        <View style={styles.card}>
-          <Row label="Male weight" value={fmtRange(breed.maleWeightKg, 'kg')} />
-          <Row
+      <Section title="Size">
+        <Card>
+          <InfoRow
+            label="Male weight"
+            value={fmtRange(breed.maleWeightKg, 'kg')}
+          />
+          <InfoRow
             label="Female weight"
             value={fmtRange(breed.femaleWeightKg, 'kg')}
           />
-          <Row label="Male height" value={fmtRange(breed.maleHeightCm, 'cm')} />
-          <Row
+          <InfoRow
+            label="Male height"
+            value={fmtRange(breed.maleHeightCm, 'cm')}
+          />
+          <InfoRow
             label="Female height"
             value={fmtRange(breed.femaleHeightCm, 'cm')}
           />
-          <Row
+          <InfoRow
             label="Life span"
             value={fmtRange(breed.lifeSpanYears, 'years')}
           />
-        </View>
-      </Block>
+        </Card>
+      </Section>
 
-      <Block title="Origin">
-        <View style={styles.card}>
-          <Row label="Country" value={breed.origin.country} />
-          <Row label="Region" value={breed.origin.region} />
-          <Row label="Era" value={breed.origin.era} />
-        </View>
-      </Block>
+      <Section title="Origin">
+        <Card>
+          <InfoRow label="Country" value={breed.origin.country} />
+          <InfoRow label="Region" value={breed.origin.region} />
+          <InfoRow label="Era" value={breed.origin.era} />
+        </Card>
+      </Section>
 
-      <Block title="Coat">
-        <View style={styles.card}>
-          <Row label="Type" value={capitalize(breed.coat.type)} />
-          <Row label="Length" value={capitalize(breed.coat.length)} />
-          <Row label="Hypoallergenic" value={yesNo} />
-        </View>
+      <Section title="Coat">
+        <Card>
+          <InfoRow label="Type" value={capitalize(breed.coat.type)} />
+          <InfoRow label="Length" value={capitalize(breed.coat.length)} />
+          <InfoRow label="Hypoallergenic" value={yesNo} />
+        </Card>
         <Chips values={breed.coat.colors} />
-      </Block>
+      </Section>
 
-      <Block title="Also known as">
+      <Section title="Also known as">
         <Chips values={breed.otherNames} />
-      </Block>
+      </Section>
 
-      <Block title="Recognized by">
+      <Section title="Recognized by">
         <Chips values={breed.recognizedBy} />
-      </Block>
+      </Section>
     </View>
   );
 }
@@ -398,11 +385,11 @@ function Traits({ breed }: { breed: Breed }) {
   const minutes = breed.traits.exerciseMinutes;
   return (
     <View style={styles.tabBody}>
-      <Block title="Temperament">
+      <Section title="Temperament">
         <Chips values={breed.temperament} />
-      </Block>
-      <Block title="Scores">
-        <View style={[styles.card, styles.scores]}>
+      </Section>
+      <Section title="Scores">
+        <Card style={styles.scores}>
           {TRAIT_KEYS.filter(k => k !== 'exerciseMinutes').map(key => (
             <TraitScale
               key={key}
@@ -417,8 +404,8 @@ function Traits({ breed }: { breed: Breed }) {
             max={EXERCISE_SCALE_MAX}
             valueLabel={minutes === null ? undefined : `${minutes} min/day`}
           />
-        </View>
-      </Block>
+        </Card>
+      </Section>
     </View>
   );
 }
@@ -502,33 +489,7 @@ const makeStyles = (c: ColorTokens) =>
       lineHeight: fontSize.body * 1.5,
       color: c.textSecondary,
     },
-    block: { gap: spacing.sm },
-    blockTitle: {
-      fontSize: fontSize.body,
-      fontWeight: '700',
-      color: c.textPrimary,
-    },
-    card: {
-      paddingHorizontal: spacing.md,
-      paddingVertical: spacing.xs,
-      borderRadius: radius.md,
-      backgroundColor: c.surface,
-    },
     scores: { paddingVertical: spacing.md, gap: spacing.lg },
-    infoRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      gap: spacing.md,
-      paddingVertical: spacing.sm,
-    },
-    infoLabel: { fontSize: fontSize.small, color: c.textMuted },
-    infoValue: {
-      flexShrink: 1,
-      fontSize: fontSize.small,
-      color: c.textPrimary,
-      fontWeight: '600',
-      textAlign: 'right',
-    },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     muted: { fontSize: fontSize.small, color: c.textMuted },
     backFloating: { position: 'absolute', left: spacing.lg },
