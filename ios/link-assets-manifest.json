@@ -1,0 +1,13 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/DMSerifDisplay-Regular.ttf",
+      "sha1": "212553bf30da0eceeadf8974f9c62cbab3bc6236"
+    },
+    {
+      "path": "assets/fonts/OFL.txt",
+      "sha1": "577f7a01fc29d4151639e465ff92a98ee5cd0fa0"
+    }
+  ]
+}
