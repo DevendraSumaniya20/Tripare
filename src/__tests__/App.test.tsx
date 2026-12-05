@@ -10,6 +10,7 @@ import type { Breed } from '../domain/entities/Breed';
 import { store } from '../presentation/store';
 import { resetAll } from '../presentation/store/filtersSlice';
 import { setThemePreference } from '../presentation/store/settingsSlice';
+import { mockFetch } from '../test-utils/mockFetch';
 
 const { act } = ReactTestRenderer;
 
@@ -37,24 +38,18 @@ const groupsBody = {
 };
 
 function mockApi(online: boolean) {
-  jest
-    .spyOn(globalThis, 'fetch')
-    .mockImplementation(async (input: RequestInfo | URL) => {
-      if (!online) {
-        // 404 fails fast (no retries), standing in for an unreachable server.
-        return new Response('{}', { status: 404 });
-      }
-      const url = input instanceof Request ? input.url : String(input);
-      const body = url.includes('groups')
-        ? groupsBody
-        : url.includes('breeds/b1')
-        ? { data: akitaResource }
-        : { data: [akitaResource], meta: { pagination: { records: 1 } } };
-      return new Response(JSON.stringify(body), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    });
+  mockFetch(url => {
+    if (!online) {
+      // 404 fails fast (no retries), standing in for an unreachable server.
+      return { status: 404, body: {} };
+    }
+    const body = url.includes('groups')
+      ? groupsBody
+      : url.includes('breeds/b1')
+      ? { data: akitaResource }
+      : { data: [akitaResource], meta: { pagination: { records: 1 } } };
+    return { status: 200, body };
+  });
 }
 
 const allText = (tree: ReactTestRenderer.ReactTestRenderer) =>

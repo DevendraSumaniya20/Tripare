@@ -2,8 +2,7 @@ import { createAsyncStorage } from '@react-native-async-storage/async-storage';
 import { loadBreeds, loadGroups } from '../data/local/catalogStorage';
 import { breedSelectors, dogApi } from '../data/remote/dogApi';
 import { makeStore } from '../presentation/store';
-
-type MockResponse = { status: number; body: unknown };
+import { mockFetch } from '../test-utils/mockFetch';
 
 const breed = (id: string, name: string) => ({
   id,
@@ -19,19 +18,6 @@ const page = (resources: unknown[], records: number) => ({
 
 const pageNumber = (url: string) =>
   Number(/page\[number\]=(\d+)/.exec(decodeURIComponent(url))?.[1]);
-
-function mockFetch(handler: (url: string) => MockResponse) {
-  return jest
-    .spyOn(globalThis, 'fetch')
-    .mockImplementation(async (input: RequestInfo | URL) => {
-      const url = input instanceof Request ? input.url : String(input);
-      const { status, body } = handler(url);
-      return new Response(JSON.stringify(body), {
-        status,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    });
-}
 
 beforeEach(() => createAsyncStorage('tripare').clear());
 
