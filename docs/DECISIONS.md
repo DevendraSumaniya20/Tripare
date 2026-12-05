@@ -40,6 +40,17 @@ origin, up to 10 images), so cards are `memo`'d, derive only cheap values (size 
 temperament tags), and filtering/sectioning runs once per input change in `buildBreedListItems` (memoized).
 Columns: 2 on phones, 3 at ≥600pt, 4 at ≥900pt.
 
+## Filters
+State lives in a Redux `filters` slice so the list, the group story row and the Filters modal share it.
+Matching (`src/domain/usecases/breedFilters.ts`) is OR within a category and AND across categories.
+A breed missing the data a filter needs (no weight, no hypoallergenic flag, unrated trait) is excluded
+while that filter is on. "Wire" matches `coat.type`, since the API has no `wire` coat length.
+
+## Detail gallery
+Masonry grid (2 columns, greedy shortest-column placement, staggered tile ratios) using the **medium**
+variant. Tapping opens a full-screen swipeable viewer on the **large** variant with author, license and
+source links for every photo.
+
 ## UI theme
 `src/core/theme/colors.ts` holds light and dark tokens (warm off-white canvas, white cards, one orange
 accent). Screens pick tokens via `useTheme`; sizes come from `react-native-size-matters`.

@@ -1,29 +1,12 @@
 import type { Breed } from '../entities/Breed';
 import type { Group } from '../entities/Group';
-
-export type BreedListFilters = {
-  query: string;
-  /** Empty means all groups. */
-  groupIds: readonly string[];
-};
+import { matchesFilters, type BreedFilters } from './breedFilters';
 
 export type BreedListItem =
   | { type: 'header'; key: string; title: string; count: number }
   | { type: 'breed'; key: string; breed: Breed };
 
 export const UNGROUPED_TITLE = 'Other';
-
-/** Case-insensitive match on name or any alternative name. */
-export function matchesQuery(breed: Breed, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (q === '') {
-    return true;
-  }
-  return (
-    breed.name.toLowerCase().includes(q) ||
-    breed.otherNames.some(n => n.toLowerCase().includes(q))
-  );
-}
 
 /**
  * Filters breeds and flattens them into header + breed items, one section per
@@ -32,20 +15,16 @@ export function matchesQuery(breed: Breed, query: string): boolean {
 export function buildBreedListItems(
   breeds: readonly Breed[],
   groups: readonly Group[],
-  filters: BreedListFilters,
+  filters: BreedFilters,
 ): BreedListItem[] {
   const groupNames = new Map(groups.map(g => [g.id, g.name]));
-  const selected = new Set(filters.groupIds);
   const sections = new Map<string, Breed[]>();
 
   for (const breed of breeds) {
+    if (!matchesFilters(breed, filters)) {
+      continue;
+    }
     const groupId = breed.groupId ?? '';
-    if (selected.size > 0 && !selected.has(groupId)) {
-      continue;
-    }
-    if (!matchesQuery(breed, filters.query)) {
-      continue;
-    }
     const bucket = sections.get(groupId);
     if (bucket) {
       bucket.push(breed);

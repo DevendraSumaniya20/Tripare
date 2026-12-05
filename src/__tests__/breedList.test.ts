@@ -1,10 +1,14 @@
 import { mapBreed } from '../data/mappers/breedMapper';
 import type { Breed } from '../domain/entities/Breed';
 import type { Group } from '../domain/entities/Group';
+import { buildBreedListItems } from '../domain/usecases/breedList';
 import {
-  buildBreedListItems,
+  EMPTY_FILTERS,
+  activeFilterCount,
+  matchesFilters,
   matchesQuery,
-} from '../domain/usecases/breedList';
+  type BreedFilters,
+} from '../domain/usecases/breedFilters';
 import { sizeBandOf } from '../domain/usecases/breedSize';
 import { formatRelativeTime } from '../core/utils/time';
 
@@ -39,7 +43,7 @@ const breeds = [
 
 describe('buildBreedListItems', () => {
   test('sections by group name with header counts', () => {
-    const items = buildBreedListItems(breeds, groups, { query: '', groupIds: [] });
+    const items = buildBreedListItems(breeds, groups, EMPTY_FILTERS);
     expect(items.map(i => (i.type === 'header' ? `# ${i.title} ${i.count}` : i.breed.name))).toEqual([
       '# Herding Group 1',
       'Border Collie',
@@ -53,6 +57,7 @@ describe('buildBreedListItems', () => {
 
   test('filters by selected groups and search together', () => {
     const items = buildBreedListItems(breeds, groups, {
+      ...EMPTY_FILTERS,
       query: 'chi',
       groupIds: ['g-toy'],
     });
@@ -60,7 +65,7 @@ describe('buildBreedListItems', () => {
   });
 
   test('returns no items when nothing matches', () => {
-    expect(buildBreedListItems(breeds, groups, { query: 'zzz', groupIds: [] })).toEqual([]);
+    expect(buildBreedListItems(breeds, groups, { ...EMPTY_FILTERS, query: 'zzz' })).toEqual([]);
   });
 });
 
@@ -88,4 +93,53 @@ test('formatRelativeTime', () => {
   expect(formatRelativeTime(now - 60_000, now)).toBe('1 minute ago');
   expect(formatRelativeTime(now - 2 * 3_600_000, now)).toBe('2 hours ago');
   expect(formatRelativeTime(now - 3 * 24 * 3_600_000, now)).toBe('3 days ago');
+});
+
+describe('matchesFilters', () => {
+  const lab = make('lab', 'Labrador', 'g-sport', {
+    male_weight: { min: 29, max: 36 },
+    female_weight: { min: 25, max: 32 },
+    hypoallergenic: false,
+    coat: { type: 'double', length: 'short' },
+    traits: { good_with_children: 5, good_with_dogs: 5, good_with_strangers: 5 },
+  });
+  const schnauzer = make('sch', 'Miniature Schnauzer', 'g-terrier', {
+    male_weight: { min: 5, max: 8 },
+    female_weight: { min: 5, max: 8 },
+    hypoallergenic: true,
+    coat: { type: 'wire', length: 'medium' },
+    traits: { good_with_children: 3, good_with_dogs: 3, good_with_strangers: 3 },
+  });
+  const sparse = make('x', 'Sparse', null);
+  const with_ = (patch: Partial<BreedFilters>) => ({ ...EMPTY_FILTERS, ...patch });
+  const pick = (f: BreedFilters) =>
+    [lab, schnauzer, sparse].filter(b => matchesFilters(b, f)).map(b => b.id);
+
+  test('no filters keeps everything', () => {
+    expect(pick(EMPTY_FILTERS)).toEqual(['lab', 'sch', 'x']);
+  });
+
+  test('size is OR within the category and excludes unknown sizes', () => {
+    expect(pick(with_({ sizeBands: ['small'] }))).toEqual(['sch']);
+    expect(pick(with_({ sizeBands: ['small', 'large'] }))).toEqual(['lab', 'sch']);
+  });
+
+  test('wire matches coat type, other coats match length', () => {
+    expect(pick(with_({ coats: ['wire'] }))).toEqual(['sch']);
+    expect(pick(with_({ coats: ['short'] }))).toEqual(['lab']);
+  });
+
+  test('hypoallergenic yes/no excludes unknown', () => {
+    expect(pick(with_({ hypoallergenic: 'yes' }))).toEqual(['sch']);
+    expect(pick(with_({ hypoallergenic: 'no' }))).toEqual(['lab']);
+  });
+
+  test('trait minimums combine with AND across categories', () => {
+    const f = with_({
+      traitMin: { ...EMPTY_FILTERS.traitMin, goodWithChildren: 4 },
+    });
+    expect(pick(f)).toEqual(['lab']);
+    expect(pick({ ...f, hypoallergenic: 'yes' })).toEqual([]);
+    expect(activeFilterCount({ ...f, hypoallergenic: 'yes', groupIds: ['g'] })).toBe(2);
+  });
 });

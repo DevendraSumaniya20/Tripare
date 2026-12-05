@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -19,6 +19,7 @@ import {
   buildBreedListItems,
   type BreedListItem,
 } from '../../../domain/usecases/breedList';
+import { activeFilterCount } from '../../../domain/usecases/breedFilters';
 import {
   columnsForWidth,
   fontSize,
@@ -29,6 +30,7 @@ import { formatRelativeTime } from '../../../core/utils/time';
 import { BreedCard } from '../../components/BreedCard';
 import { EmptyState } from '../../components/EmptyState';
 import { GroupStoryRow, type GroupStory } from '../../components/GroupStoryRow';
+import { FilterButton } from '../../components/IconButtons';
 import { SearchBar } from '../../components/SearchBar';
 import { SectionHeader } from '../../components/SectionHeader';
 import { StatusBanner } from '../../components/StatusBanner';
@@ -36,7 +38,13 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useNow } from '../../hooks/useNow';
 import { useTheme, useThemedStyles } from '../../hooks/useTheme';
 import type { RootStackScreenProps } from '../../navigation/types';
-import { useAppSelector } from '../../store';
+import { useAppDispatch, useAppSelector } from '../../store';
+import {
+  clearGroups,
+  resetAll,
+  setQuery,
+  toggleGroup,
+} from '../../store/filtersSlice';
 
 const SEARCH_DEBOUNCE_MS = 250;
 const GUTTER = spacing.sm;
@@ -54,10 +62,15 @@ export default function BreedListScreen({
   const breedsQuery = useGetBreedsQuery();
   const groupsQuery = useGetGroupsQuery();
 
-  const [query, setQuery] = useState('');
-  const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
-  const [groupIds, setGroupIds] = useState<string[]>([]);
+  const dispatch = useAppDispatch();
+  const filters = useAppSelector(state => state.filters);
+  const [searchText, setSearchText] = useState(filters.query);
+  const debouncedQuery = useDebouncedValue(searchText, SEARCH_DEBOUNCE_MS);
   const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    dispatch(setQuery(debouncedQuery));
+  }, [dispatch, debouncedQuery]);
 
   const breeds = useMemo(
     () => (breedsQuery.data ? breedSelectors.selectAll(breedsQuery.data.breeds) : []),
@@ -83,23 +96,18 @@ export default function BreedListScreen({
     [groups, breeds],
   );
   const items = useMemo(
-    () => buildBreedListItems(breeds, groups, { query: debouncedQuery, groupIds }),
-    [breeds, groups, debouncedQuery, groupIds],
+    () => buildBreedListItems(breeds, groups, filters),
+    [breeds, groups, filters],
   );
   const shownCount = items.length - items.filter(i => i.type === 'header').length;
 
-  const toggleGroup = useCallback(
-    (id: string) =>
-      setGroupIds(prev =>
-        prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id],
-      ),
-    [],
-  );
-  const clearGroups = useCallback(() => setGroupIds([]), []);
+  const onToggleGroup = useCallback((id: string) => dispatch(toggleGroup(id)), [dispatch]);
+  const onClearGroups = useCallback(() => dispatch(clearGroups()), [dispatch]);
   const clearAll = useCallback(() => {
-    setQuery('');
-    setGroupIds([]);
-  }, []);
+    setSearchText('');
+    dispatch(resetAll());
+  }, [dispatch]);
+  const openFilters = useCallback(() => navigation.navigate('Filters'), [navigation]);
   const openBreed = useCallback(
     (breedId: string) => navigation.navigate('BreedDetail', { breedId }),
     [navigation],
@@ -168,9 +176,9 @@ export default function BreedListScreen({
       {stories.length > 0 ? (
         <GroupStoryRow
           groups={stories}
-          selectedIds={groupIds}
-          onToggle={toggleGroup}
-          onClear={clearGroups}
+          selectedIds={filters.groupIds}
+          onToggle={onToggleGroup}
+          onClear={onClearGroups}
         />
       ) : null}
       {breeds.length > 0 ? (
@@ -203,7 +211,9 @@ export default function BreedListScreen({
     <EmptyState
       title="No breeds match"
       message={
-        debouncedQuery ? `Nothing found for “${debouncedQuery}”.` : undefined
+        filters.query
+          ? `Nothing found for “${filters.query}”.`
+          : 'Try removing a filter.'
       }
       actionLabel="Clear filters"
       onAction={clearAll}
@@ -226,11 +236,16 @@ export default function BreedListScreen({
           </View>
         </View>
         <Text style={styles.title}>Find your breed</Text>
-        <SearchBar
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search by name or nickname"
-        />
+        <View style={styles.searchRow}>
+          <View style={styles.searchField}>
+            <SearchBar
+              value={searchText}
+              onChangeText={setSearchText}
+              placeholder="Search by name or nickname"
+            />
+          </View>
+          <FilterButton count={activeFilterCount(filters)} onPress={openFilters} />
+        </View>
       </View>
 
       <FlashList
@@ -280,6 +295,8 @@ const makeStyles = (c: ColorTokens) =>
       justifyContent: 'space-between',
     },
     brand: { fontSize: fontSize.title, fontWeight: '800', color: c.accent },
+    searchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    searchField: { flex: 1 },
     syncRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
     syncDot: { width: 7, height: 7, borderRadius: 4 },
     syncText: { fontSize: fontSize.caption, color: c.textSecondary },
