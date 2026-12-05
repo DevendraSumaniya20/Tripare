@@ -163,6 +163,11 @@ attribution. The cost is per-row richness, not row count.
   - Dark: soft orange `#FF9A66` with dark ink on it (8.2:1); as text on the near-black background, 9.0:1.
   - The first orange (`#F2844F`) scored only 2.4–2.6:1 and was hard to read. Users pick **System / Light / Dark** on the More tab. The choice persists, and System
   follows the device.
+- **Type:** screen titles, breed names and section headers use **DM Serif Display** (SIL Open Font
+  License, `assets/fonts/OFL.txt` ships with it). Body text stays on the system font for legibility.
+- **Icons:** `lucide-react-native` on `react-native-svg`. The tab bar, search, filters, back, close,
+  empty states and banners all use one consistent stroke icon set.
+- **Copy:** short, plain labels ("Dog breeds", "You're offline. Showing saved breeds.", "No matches").
 - **Sizing:** `react-native-size-matters` (`moderateScale`) for responsive spacing and type.
 - **Touch feedback:** `react-native-material-ripple`.
 - **Loading:** skeleton loaders match each component's footprint (cards, group row, detail). All of them
