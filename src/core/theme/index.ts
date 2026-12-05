@@ -18,6 +18,11 @@ export const radius = {
   pill: 999,
 } as const;
 
+// Same name on both platforms: iOS reads the PostScript name, Android the file name.
+export const fonts = {
+  display: 'DMSerifDisplay-Regular',
+} as const;
+
 export const fontSize = {
   caption: moderateScale(11),
   small: moderateScale(13),

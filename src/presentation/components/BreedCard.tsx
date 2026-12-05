@@ -35,7 +35,11 @@ export const BreedCard = memo(function BreedCardView({
       rippleColor={colors.accent}
       rippleContainerBorderRadius={radius.lg}
       accessibilityRole="button"
-      accessibilityLabel={[breed.name, groupName, band && SIZE_BAND_LABELS[band]]
+      accessibilityLabel={[
+        breed.name,
+        groupName,
+        band && SIZE_BAND_LABELS[band],
+      ]
         .filter(Boolean)
         .join(', ')}
     >
@@ -120,7 +124,7 @@ const makeStyles = (c: ColorTokens) =>
       left: spacing.sm,
       paddingHorizontal: spacing.sm,
       paddingVertical: 3,
-      borderRadius: radius.pill,
+      borderRadius: radius.sm - 2,
       backgroundColor: c.badgeOnImage,
     },
     badgeText: {

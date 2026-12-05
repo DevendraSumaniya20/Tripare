@@ -30,7 +30,9 @@ export function layoutMasonry(
   const columns: Tile[][] = Array.from({ length: COLUMNS }, () => []);
   const heights = new Array<number>(COLUMNS).fill(0);
   images.forEach((image, index) => {
-    const height = Math.round(columnWidth / TILE_ASPECTS[index % TILE_ASPECTS.length]);
+    const height = Math.round(
+      columnWidth / TILE_ASPECTS[index % TILE_ASPECTS.length],
+    );
     const col = heights.indexOf(Math.min(...heights));
     columns[col].push({ image, index, height });
     heights[col] += height + gap;
@@ -66,7 +68,7 @@ export const MasonryGallery = memo(function MasonryGalleryView({
     <View style={styles.container}>
       {limit === undefined ? (
         <Text style={styles.count}>
-          {images.length} {images.length === 1 ? 'photo' : 'photos'} · tap to view
+          {images.length} {images.length === 1 ? 'photo' : 'photos'}
         </Text>
       ) : null}
       <View style={[styles.grid, { gap }]}>
@@ -79,9 +81,9 @@ export const MasonryGallery = memo(function MasonryGalleryView({
                 onPress={() => setOpenIndex(index)}
                 rippleContainerBorderRadius={radius.md}
                 accessibilityRole="imagebutton"
-                accessibilityLabel={`Photo ${index + 1} of ${images.length}, by ${
-                  image.attribution.author ?? 'unknown author'
-                }`}
+                accessibilityLabel={`Photo ${index + 1} of ${
+                  images.length
+                }, by ${image.attribution.author ?? 'unknown author'}`}
               >
                 <LoadingImage uri={image.medium} />
                 {image.attribution.author ? (
@@ -105,9 +107,7 @@ export const MasonryGallery = memo(function MasonryGalleryView({
           rippleContainerBorderRadius={radius.pill}
           accessibilityRole="button"
         >
-          <Text style={styles.seeAllText}>
-            See all {images.length} photos
-          </Text>
+          <Text style={styles.seeAllText}>See all {images.length} photos</Text>
         </Ripple>
       ) : null}
 
@@ -147,6 +147,14 @@ const makeStyles = (c: ColorTokens) =>
       borderColor: c.border,
       backgroundColor: c.surface,
     },
-    seeAllText: { fontSize: fontSize.small, fontWeight: '700', color: c.accent },
-    empty: { fontSize: fontSize.small, color: c.textSecondary, textAlign: 'center' },
+    seeAllText: {
+      fontSize: fontSize.small,
+      fontWeight: '700',
+      color: c.accent,
+    },
+    empty: {
+      fontSize: fontSize.small,
+      color: c.textSecondary,
+      textAlign: 'center',
+    },
   });

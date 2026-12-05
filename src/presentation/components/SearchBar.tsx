@@ -1,6 +1,7 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
 import { moderateScale } from 'react-native-size-matters';
+import { Search, X } from 'lucide-react-native';
 import { fontSize, radius, spacing, type ColorTokens } from '../../core/theme';
 import { useTheme, useThemedStyles } from '../hooks/useTheme';
 
@@ -16,11 +17,7 @@ export function SearchBar({ value, onChangeText, placeholder }: Props) {
 
   return (
     <View style={styles.container}>
-      {/* Magnifier drawn with views: no icon font needed. */}
-      <View style={styles.icon} importantForAccessibility="no-hide-descendants">
-        <View style={styles.iconLens} />
-        <View style={styles.iconHandle} />
-      </View>
+      <Search size={18} color={colors.textMuted} strokeWidth={2.2} />
       <TextInput
         style={styles.input}
         value={value}
@@ -42,45 +39,25 @@ export function SearchBar({ value, onChangeText, placeholder }: Props) {
           accessibilityLabel="Clear search"
           hitSlop={8}
         >
-          <Text style={styles.clearText}>×</Text>
+          <X size={14} color={colors.textSecondary} strokeWidth={2.5} />
         </Ripple>
       ) : null}
     </View>
   );
 }
 
-const ICON = moderateScale(16);
-
 const makeStyles = (c: ColorTokens) =>
   StyleSheet.create({
     container: {
       flexDirection: 'row',
       alignItems: 'center',
+      gap: spacing.sm,
       backgroundColor: c.surface,
-      borderRadius: radius.pill,
+      borderRadius: radius.md,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: c.border,
-      paddingHorizontal: spacing.lg,
-      height: moderateScale(48),
-      boxShadow: `0 4px 14px ${c.shadow}`,
-    },
-    icon: { width: ICON, height: ICON, marginRight: spacing.sm },
-    iconLens: {
-      width: ICON * 0.72,
-      height: ICON * 0.72,
-      borderRadius: ICON,
-      borderWidth: 2,
-      borderColor: c.textMuted,
-    },
-    iconHandle: {
-      position: 'absolute',
-      right: 0,
-      bottom: ICON * 0.08,
-      width: ICON * 0.38,
-      height: 2,
-      borderRadius: 1,
-      backgroundColor: c.textMuted,
-      transform: [{ rotate: '45deg' }],
+      paddingHorizontal: spacing.md,
+      height: moderateScale(46),
     },
     input: {
       flex: 1,
@@ -95,10 +72,5 @@ const makeStyles = (c: ColorTokens) =>
       backgroundColor: c.surfaceMuted,
       alignItems: 'center',
       justifyContent: 'center',
-    },
-    clearText: {
-      color: c.textSecondary,
-      fontSize: fontSize.title,
-      lineHeight: fontSize.title,
     },
   });

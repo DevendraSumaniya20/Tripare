@@ -20,7 +20,7 @@ appId: org.reactjs.native.example.Tripare
     commands:
       - tapOn: "Breeds"
       - extendedWaitUntil:
-          visible: "Find your breed"
+          visible: "Dog breeds"
           timeout: 4000
 - takeScreenshot: 01-list-light
 - retry:
@@ -37,7 +37,7 @@ appId: org.reactjs.native.example.Tripare
     commands:
       - tapOn: "Breeds"
       - extendedWaitUntil:
-          visible: "Find your breed"
+          visible: "Dog breeds"
           timeout: 4000
 - takeScreenshot: 02-list-dark
 - retry:
@@ -53,7 +53,7 @@ appId: org.reactjs.native.example.Tripare
     commands:
       - tapOn: "Breeds"
       - extendedWaitUntil:
-          visible: "Find your breed"
+          visible: "Dog breeds"
           timeout: 4000
 
 # Filters
@@ -101,5 +101,5 @@ appId: org.reactjs.native.example.Tripare
     commands:
       - tapOn: "Breeds"
       - extendedWaitUntil:
-          visible: "Find your breed"
+          visible: "Dog breeds"
           timeout: 4000

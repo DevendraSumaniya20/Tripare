@@ -17,10 +17,17 @@ import {
   type HypoallergenicFilter,
 } from '../../../domain/usecases/breedFilters';
 import { SIZE_BAND_LABELS } from '../../../domain/usecases/breedSize';
-import { fontSize, radius, spacing, type ColorTokens } from '../../../core/theme';
+import { X } from 'lucide-react-native';
+import {
+  fonts,
+  fontSize,
+  radius,
+  spacing,
+  type ColorTokens,
+} from '../../../core/theme';
 import { Chip } from '../../components/Chip';
 import { SegmentedControl } from '../../components/SegmentedControl';
-import { useThemedStyles } from '../../hooks/useTheme';
+import { useTheme, useThemedStyles } from '../../hooks/useTheme';
 import { COAT_LABELS, FILTER_TRAIT_LABELS } from '../../labels';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store';
@@ -48,7 +55,10 @@ const SCORE_OPTIONS = [
   { value: 5, label: '5' },
 ];
 
-export default function FiltersScreen({ navigation }: RootStackScreenProps<'Filters'>) {
+export default function FiltersScreen({
+  navigation,
+}: RootStackScreenProps<'Filters'>) {
+  const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
@@ -68,12 +78,18 @@ export default function FiltersScreen({ navigation }: RootStackScreenProps<'Filt
     () => breeds.filter(b => matchesFilters(b, filters)).length,
     [breeds, filters],
   );
-  const hasAnyFilter = activeFilterCount(filters) > 0 || filters.groupIds.length > 0;
+  const hasAnyFilter =
+    activeFilterCount(filters) > 0 || filters.groupIds.length > 0;
 
   return (
     <View style={styles.screen}>
       {/* iOS stack modals already sit below the status bar; Android modals are full screen. */}
-      <View style={[styles.header, Platform.OS === 'android' && { paddingTop: insets.top + spacing.md }]}>
+      <View
+        style={[
+          styles.header,
+          Platform.OS === 'android' && { paddingTop: insets.top + spacing.md },
+        ]}
+      >
         <Ripple
           onPress={() => navigation.goBack()}
           style={styles.headerButton}
@@ -81,7 +97,7 @@ export default function FiltersScreen({ navigation }: RootStackScreenProps<'Filt
           accessibilityRole="button"
           accessibilityLabel="Close filters"
         >
-          <Text style={styles.close}>×</Text>
+          <X size={22} color={colors.textPrimary} strokeWidth={2.2} />
         </Ripple>
         <Text style={styles.title} accessibilityRole="header">
           Filters
@@ -97,7 +113,9 @@ export default function FiltersScreen({ navigation }: RootStackScreenProps<'Filt
           accessibilityRole="button"
           accessibilityState={{ disabled: !hasAnyFilter }}
         >
-          <Text style={[styles.reset, !hasAnyFilter && styles.resetDisabled]}>Reset</Text>
+          <Text style={[styles.reset, !hasAnyFilter && styles.resetDisabled]}>
+            Reset
+          </Text>
         </Ripple>
       </View>
 
@@ -115,7 +133,10 @@ export default function FiltersScreen({ navigation }: RootStackScreenProps<'Filt
           </View>
         </Section>
 
-        <Section title="Size" hint="By average adult weight: small <10kg, medium <25kg, large <45kg">
+        <Section
+          title="Size"
+          hint="Average adult weight. Small under 10 kg, medium under 25, large under 45, giant 45+."
+        >
           <View style={styles.chips}>
             {SIZE_BANDS.map(band => (
               <Chip
@@ -150,10 +171,12 @@ export default function FiltersScreen({ navigation }: RootStackScreenProps<'Filt
           />
         </Section>
 
-        <Section title="Temperament" hint="Minimum score out of 5">
+        <Section title="Temperament" hint="Minimum score, out of 5">
           {FILTER_TRAITS.map(trait => (
             <View key={trait} style={styles.traitRow}>
-              <Text style={styles.traitLabel}>{FILTER_TRAIT_LABELS[trait]}</Text>
+              <Text style={styles.traitLabel}>
+                {FILTER_TRAIT_LABELS[trait]}
+              </Text>
               <SegmentedControl
                 options={SCORE_OPTIONS}
                 value={filters.traitMin[trait]}
@@ -165,16 +188,23 @@ export default function FiltersScreen({ navigation }: RootStackScreenProps<'Filt
         </Section>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+      <View
+        style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}
+      >
         <Ripple
           style={[styles.apply, matchCount === 0 && styles.applyEmpty]}
           onPress={() => navigation.goBack()}
           rippleContainerBorderRadius={radius.pill}
           accessibilityRole="button"
         >
-          <Text style={[styles.applyText, matchCount === 0 && styles.applyTextEmpty]}>
+          <Text
+            style={[
+              styles.applyText,
+              matchCount === 0 && styles.applyTextEmpty,
+            ]}
+          >
             {matchCount === 0
-              ? 'No breeds match'
+              ? 'No matches'
               : `Show ${matchCount} ${matchCount === 1 ? 'breed' : 'breeds'}`}
           </Text>
         </Ripple>
@@ -183,7 +213,15 @@ export default function FiltersScreen({ navigation }: RootStackScreenProps<'Filt
   );
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.section}>
@@ -212,13 +250,25 @@ const makeStyles = (c: ColorTokens) =>
       paddingVertical: spacing.sm,
       paddingHorizontal: spacing.sm,
     },
-    close: { fontSize: fontSize.display, lineHeight: fontSize.display, color: c.textPrimary },
-    title: { fontSize: fontSize.title, fontWeight: '700', color: c.textPrimary },
-    reset: { fontSize: fontSize.body, fontWeight: '600', color: c.accent, textAlign: 'right' },
+    title: {
+      fontFamily: fonts.display,
+      fontSize: fontSize.title + 4,
+      color: c.textPrimary,
+    },
+    reset: {
+      fontSize: fontSize.body,
+      fontWeight: '600',
+      color: c.accent,
+      textAlign: 'right',
+    },
     resetDisabled: { color: c.textMuted },
     content: { padding: spacing.lg, gap: spacing.xl },
     section: { gap: spacing.xs },
-    sectionTitle: { fontSize: fontSize.body, fontWeight: '700', color: c.textPrimary },
+    sectionTitle: {
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: c.textPrimary,
+    },
     hint: { fontSize: fontSize.caption, color: c.textMuted },
     sectionBody: { marginTop: spacing.sm, gap: spacing.md },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -238,6 +288,10 @@ const makeStyles = (c: ColorTokens) =>
       backgroundColor: c.accent,
     },
     applyEmpty: { backgroundColor: c.surfaceMuted },
-    applyText: { fontSize: fontSize.body, fontWeight: '700', color: c.textOnAccent },
+    applyText: {
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: c.textOnAccent,
+    },
     applyTextEmpty: { color: c.textSecondary },
   });

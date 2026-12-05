@@ -32,25 +32,29 @@ const akitaResource = {
   },
   relationships: { group: { data: { id: 'g1' } } },
 };
-const groupsBody = { data: [{ id: 'g1', attributes: { name: 'Working Group' } }] };
+const groupsBody = {
+  data: [{ id: 'g1', attributes: { name: 'Working Group' } }],
+};
 
 function mockApi(online: boolean) {
-  jest.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
-    if (!online) {
-      // 404 fails fast (no retries), standing in for an unreachable server.
-      return new Response('{}', { status: 404 });
-    }
-    const url = input instanceof Request ? input.url : String(input);
-    const body = url.includes('groups')
-      ? groupsBody
-      : url.includes('breeds/b1')
-      ? { data: akitaResource }
-      : { data: [akitaResource], meta: { pagination: { records: 1 } } };
-    return new Response(JSON.stringify(body), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
+  jest
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async (input: RequestInfo | URL) => {
+      if (!online) {
+        // 404 fails fast (no retries), standing in for an unreachable server.
+        return new Response('{}', { status: 404 });
+      }
+      const url = input instanceof Request ? input.url : String(input);
+      const body = url.includes('groups')
+        ? groupsBody
+        : url.includes('breeds/b1')
+        ? { data: akitaResource }
+        : { data: [akitaResource], meta: { pagination: { records: 1 } } };
+      return new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     });
-  });
 }
 
 const allText = (tree: ReactTestRenderer.ReactTestRenderer) =>
@@ -61,7 +65,10 @@ const allText = (tree: ReactTestRenderer.ReactTestRenderer) =>
 
 const settle = () => act(() => new Promise<void>(r => setTimeout(r, 50)));
 
-async function press(tree: ReactTestRenderer.ReactTestRenderer, label: string | RegExp) {
+async function press(
+  tree: ReactTestRenderer.ReactTestRenderer,
+  label: string | RegExp,
+) {
   const node = tree.root.findAll(
     n =>
       typeof n.props.onPress === 'function' &&
@@ -103,7 +110,7 @@ test('loads breeds from the API, opens a breed and its gallery', async () => {
   mockApi(true);
   const tree = await renderApp();
 
-  expect(allText(tree)).toContain('Find your breed');
+  expect(allText(tree)).toContain('Dog breeds');
   expect(allText(tree)).toContain('1 breed');
 
   await press(tree, /^Akita/);
@@ -111,7 +118,7 @@ test('loads breeds from the API, opens a breed and its gallery', async () => {
   expect(allText(tree)).toContain('Photos · 2');
 
   await press(tree, 'Gallery');
-  expect(allText(tree)).toContain('2 photos · tap to view');
+  expect(allText(tree)).toContain('2 photos');
 
   await act(async () => tree.unmount());
 });
@@ -127,7 +134,7 @@ test('starts offline from saved data and shows the refresh-failed banner', async
 
   expect(text).toContain('1 breed');
   expect(text).toContain('Last synced 2 hours ago');
-  expect(text).toContain("Couldn't refresh. Showing your last synced breeds.");
+  expect(text).toContain("Couldn't update. Showing saved breeds.");
 
   await act(async () => tree.unmount());
 });
@@ -141,7 +148,9 @@ test('More tab switches and remembers the theme', async () => {
 
   await press(tree, 'Dark');
   expect(store.getState().settings.themePreference).toBe('dark');
-  expect(await createAsyncStorage('tripare').getItem('settings/themePreference')).toBe('"dark"');
+  expect(
+    await createAsyncStorage('tripare').getItem('settings/themePreference'),
+  ).toBe('"dark"');
 
   await act(async () => tree.unmount());
 });

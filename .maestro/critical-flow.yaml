@@ -2,7 +2,7 @@ appId: org.reactjs.native.example.Tripare
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: "Find your breed"
+    visible: "Dog breeds"
     timeout: 30000
 - extendedWaitUntil:
     visible: "\\d+ breeds"
@@ -23,9 +23,9 @@ appId: org.reactjs.native.example.Tripare
     element: "Gallery"
     direction: UP
 - tapOn: "Gallery"
-- assertVisible: "\\d+ photos · tap to view"
+- assertVisible: "\\d+ photos"
 - tapOn: "Photo 1 of .*"
 - assertVisible: "License.*"
 - tapOn: "Close photo viewer"
 - tapOn: "Back"
-- assertVisible: "Find your breed"
+- assertVisible: "Dog breeds"

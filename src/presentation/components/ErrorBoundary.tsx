@@ -11,8 +11,8 @@ function Fallback({ onRetry }: { onRetry: () => void }) {
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <EmptyState
-        title="Something went wrong"
-        message="This screen hit an unexpected error."
+        title="Something broke"
+        message="Try again, or go back and reopen this screen."
         actionLabel="Try again"
         onAction={onRetry}
       />

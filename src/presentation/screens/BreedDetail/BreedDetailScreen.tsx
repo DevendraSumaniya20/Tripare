@@ -14,9 +14,22 @@ import {
   useGetBreedsQuery,
   useGetGroupsQuery,
 } from '../../../data/remote/dogApi';
-import { TRAIT_KEYS, type Breed, type Range } from '../../../domain/entities/Breed';
-import { SIZE_BAND_LABELS, sizeBandOf } from '../../../domain/usecases/breedSize';
-import { fontSize, radius, spacing, type ColorTokens } from '../../../core/theme';
+import {
+  TRAIT_KEYS,
+  type Breed,
+  type Range,
+} from '../../../domain/entities/Breed';
+import {
+  SIZE_BAND_LABELS,
+  sizeBandOf,
+} from '../../../domain/usecases/breedSize';
+import {
+  fonts,
+  fontSize,
+  radius,
+  spacing,
+  type ColorTokens,
+} from '../../../core/theme';
 import { Chip } from '../../components/Chip';
 import { EmptyState } from '../../components/EmptyState';
 import { BackButton } from '../../components/IconButtons';
@@ -42,10 +55,15 @@ const HEADER_BAR_HEIGHT = moderateScale(52);
 const BACK_SIZE = moderateScale(40);
 const EXERCISE_SCALE_MAX = 120;
 
-const capitalize = (s: string | null) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : null);
+const capitalize = (s: string | null) =>
+  s ? s.charAt(0).toUpperCase() + s.slice(1) : null;
 
 const fmtRange = (r: Range | null, unit: string) =>
-  r ? (r.min === r.max ? `${r.min} ${unit}` : `${r.min}–${r.max} ${unit}`) : '—';
+  r
+    ? r.min === r.max
+      ? `${r.min} ${unit}`
+      : `${r.min}–${r.max} ${unit}`
+    : '—';
 
 /** Overall span across the male and female ranges. */
 const combine = (a: Range | null, b: Range | null): Range | null => {
@@ -73,19 +91,25 @@ export default function BreedDetailScreen({
 
   // Cached catalog row renders instantly; the single-breed request refreshes it.
   const { cached } = useGetBreedsQuery(undefined, {
-    selectFromResult: ({ data }) => ({ cached: data?.breeds.entities[breedId] }),
+    selectFromResult: ({ data }) => ({
+      cached: data?.breeds.entities[breedId],
+    }),
   });
   const detail = useGetBreedByIdQuery(breedId);
   const breed: Breed | undefined = detail.data ?? cached;
   const { groupName } = useGetGroupsQuery(undefined, {
     selectFromResult: ({ data }) => ({
-      groupName: breed?.groupId ? data?.entities[breed.groupId]?.name ?? null : null,
+      groupName: breed?.groupId
+        ? data?.entities[breed.groupId]?.name ?? null
+        : null,
     }),
   });
 
   // Falls back to the list when opened with no history (e.g. a future deep link).
   const goBack = () =>
-    navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Tabs', { screen: 'Breeds' });
+    navigation.canGoBack()
+      ? navigation.goBack()
+      : navigation.navigate('Tabs', { screen: 'Breeds' });
   const back = <BackButton onPress={goBack} />;
 
   const heroHeight = Math.min(width * 1.05, 560);
@@ -103,7 +127,12 @@ export default function BreedDetailScreen({
         ) : (
           <BreedDetailSkeleton heroHeight={heroHeight} />
         )}
-        <View style={[styles.backFloating, { top: insets.top + (HEADER_BAR_HEIGHT - BACK_SIZE) / 2 }]}>
+        <View
+          style={[
+            styles.backFloating,
+            { top: insets.top + (HEADER_BAR_HEIGHT - BACK_SIZE) / 2 },
+          ]}
+        >
           {back}
         </View>
       </View>
@@ -124,9 +153,12 @@ export default function BreedDetailScreen({
     <View style={styles.screen}>
       <Animated.ScrollView
         contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: true,
-        })}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          {
+            useNativeDriver: true,
+          },
+        )}
         scrollEventThrottle={16}
       >
         <View style={[styles.hero, { height: heroHeight }]}>
@@ -160,8 +192,20 @@ export default function BreedDetailScreen({
 
             <View style={styles.stats}>
               <Stat value={fmtRange(breed.lifeSpanYears, '')} label="Years" />
-              <Stat value={fmtRange(combine(breed.maleWeightKg, breed.femaleWeightKg), '')} label="Weight kg" />
-              <Stat value={fmtRange(combine(breed.maleHeightCm, breed.femaleHeightCm), '')} label="Height cm" />
+              <Stat
+                value={fmtRange(
+                  combine(breed.maleWeightKg, breed.femaleWeightKg),
+                  '',
+                )}
+                label="Weight kg"
+              />
+              <Stat
+                value={fmtRange(
+                  combine(breed.maleHeightCm, breed.femaleHeightCm),
+                  '',
+                )}
+                label="Height cm"
+              />
             </View>
 
             <SegmentedControl
@@ -173,10 +217,16 @@ export default function BreedDetailScreen({
             />
 
             {tab === 'overview' ? (
-              <Overview breed={breed} width={contentWidth} onSeeAllPhotos={() => setTab('gallery')} />
+              <Overview
+                breed={breed}
+                width={contentWidth}
+                onSeeAllPhotos={() => setTab('gallery')}
+              />
             ) : null}
             {tab === 'traits' ? <Traits breed={breed} /> : null}
-            {tab === 'gallery' ? <MasonryGallery images={breed.images} width={contentWidth} /> : null}
+            {tab === 'gallery' ? (
+              <MasonryGallery images={breed.images} width={contentWidth} />
+            ) : null}
           </View>
         </View>
       </Animated.ScrollView>
@@ -185,18 +235,32 @@ export default function BreedDetailScreen({
         pointerEvents="none"
         style={[
           styles.header,
-          { height: headerHeight, paddingTop: insets.top, opacity: headerOpacity },
+          {
+            height: headerHeight,
+            paddingTop: insets.top,
+            opacity: headerOpacity,
+          },
         ]}
       >
         <Text style={styles.headerTitle} numberOfLines={1}>
           {breed.name}
         </Text>
       </Animated.View>
-      <View style={[styles.backFloating, { top: insets.top + (HEADER_BAR_HEIGHT - BACK_SIZE) / 2 }]}>
+      <View
+        style={[
+          styles.backFloating,
+          { top: insets.top + (HEADER_BAR_HEIGHT - BACK_SIZE) / 2 },
+        ]}
+      >
         {back}
       </View>
       {detail.isFetching && !detail.data ? (
-        <View style={[styles.refreshing, { top: insets.top + (HEADER_BAR_HEIGHT - 20) / 2 }]}>
+        <View
+          style={[
+            styles.refreshing,
+            { top: insets.top + (HEADER_BAR_HEIGHT - 20) / 2 },
+          ]}
+        >
           <ActivityIndicator size="small" color={colors.accent} />
         </View>
       ) : null}
@@ -207,7 +271,11 @@ export default function BreedDetailScreen({
 function Stat({ value, label }: { value: string; label: string }) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
+    <View
+      style={styles.stat}
+      accessible
+      accessibilityLabel={`${label}: ${value}`}
+    >
       <Text style={styles.statValue}>{value.trim()}</Text>
       <Text style={styles.statLabel}>{label}</Text>
     </View>
@@ -259,10 +327,13 @@ function Overview({
   onSeeAllPhotos: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
-  const yesNo = breed.hypoallergenic === null ? null : breed.hypoallergenic ? 'Yes' : 'No';
+  const yesNo =
+    breed.hypoallergenic === null ? null : breed.hypoallergenic ? 'Yes' : 'No';
   return (
     <View style={styles.tabBody}>
-      {breed.description ? <Text style={styles.description}>{breed.description}</Text> : null}
+      {breed.description ? (
+        <Text style={styles.description}>{breed.description}</Text>
+      ) : null}
 
       {breed.images.length > 0 ? (
         <Block title={`Photos · ${breed.images.length}`}>
@@ -278,10 +349,19 @@ function Overview({
       <Block title="Size">
         <View style={styles.card}>
           <Row label="Male weight" value={fmtRange(breed.maleWeightKg, 'kg')} />
-          <Row label="Female weight" value={fmtRange(breed.femaleWeightKg, 'kg')} />
+          <Row
+            label="Female weight"
+            value={fmtRange(breed.femaleWeightKg, 'kg')}
+          />
           <Row label="Male height" value={fmtRange(breed.maleHeightCm, 'cm')} />
-          <Row label="Female height" value={fmtRange(breed.femaleHeightCm, 'cm')} />
-          <Row label="Life span" value={fmtRange(breed.lifeSpanYears, 'years')} />
+          <Row
+            label="Female height"
+            value={fmtRange(breed.femaleHeightCm, 'cm')}
+          />
+          <Row
+            label="Life span"
+            value={fmtRange(breed.lifeSpanYears, 'years')}
+          />
         </View>
       </Block>
 
@@ -324,7 +404,12 @@ function Traits({ breed }: { breed: Breed }) {
       <Block title="Scores">
         <View style={[styles.card, styles.scores]}>
           {TRAIT_KEYS.filter(k => k !== 'exerciseMinutes').map(key => (
-            <TraitScale key={key} label={TRAIT_LABELS[key]} value={breed.traits[key]} max={5} />
+            <TraitScale
+              key={key}
+              label={TRAIT_LABELS[key]}
+              value={breed.traits[key]}
+              max={5}
+            />
           ))}
           <TraitScale
             label={TRAIT_LABELS.exerciseMinutes}
@@ -349,7 +434,11 @@ const makeStyles = (c: ColorTokens) =>
       justifyContent: 'center',
       backgroundColor: c.accentSoft,
     },
-    heroInitial: { fontSize: fontSize.display * 2, fontWeight: '800', color: c.accent },
+    heroInitial: {
+      fontSize: fontSize.display * 2,
+      fontWeight: '800',
+      color: c.accent,
+    },
     sheet: {
       marginTop: -SHEET_OVERLAP,
       borderTopLeftRadius: radius.lg * 1.6,
@@ -364,13 +453,17 @@ const makeStyles = (c: ColorTokens) =>
       paddingTop: spacing.xl,
       gap: spacing.lg,
     },
-    titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      flexWrap: 'wrap',
+    },
     name: {
       flexShrink: 1,
-      fontSize: fontSize.display,
-      fontWeight: '800',
+      fontFamily: fonts.display,
+      fontSize: fontSize.display + 6,
       color: c.textPrimary,
-      letterSpacing: -0.5,
     },
     bandPill: {
       paddingHorizontal: spacing.sm,
@@ -378,8 +471,17 @@ const makeStyles = (c: ColorTokens) =>
       borderRadius: radius.pill,
       backgroundColor: c.accentSoft,
     },
-    bandText: { fontSize: fontSize.caption, fontWeight: '700', color: c.accent },
-    group: { marginTop: -spacing.md, fontSize: fontSize.body, color: c.accent, fontWeight: '600' },
+    bandText: {
+      fontSize: fontSize.caption,
+      fontWeight: '700',
+      color: c.accent,
+    },
+    group: {
+      marginTop: -spacing.md,
+      fontSize: fontSize.body,
+      color: c.accent,
+      fontWeight: '600',
+    },
     stats: {
       flexDirection: 'row',
       paddingVertical: spacing.md,
@@ -388,12 +490,24 @@ const makeStyles = (c: ColorTokens) =>
       boxShadow: `0 4px 14px ${c.shadow}`,
     },
     stat: { flex: 1, alignItems: 'center', gap: 2 },
-    statValue: { fontSize: fontSize.title, fontWeight: '800', color: c.textPrimary },
+    statValue: {
+      fontSize: fontSize.title,
+      fontWeight: '800',
+      color: c.textPrimary,
+    },
     statLabel: { fontSize: fontSize.caption, color: c.textMuted },
     tabBody: { gap: spacing.xl },
-    description: { fontSize: fontSize.body, lineHeight: fontSize.body * 1.5, color: c.textSecondary },
+    description: {
+      fontSize: fontSize.body,
+      lineHeight: fontSize.body * 1.5,
+      color: c.textSecondary,
+    },
     block: { gap: spacing.sm },
-    blockTitle: { fontSize: fontSize.body, fontWeight: '700', color: c.textPrimary },
+    blockTitle: {
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: c.textPrimary,
+    },
     card: {
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,

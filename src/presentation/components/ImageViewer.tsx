@@ -12,6 +12,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import Ripple from 'react-native-material-ripple';
+import { X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BreedImage } from '../../domain/entities/Breed';
 import { darkColors, fontSize, radius, spacing } from '../../core/theme';
@@ -67,7 +68,11 @@ export function ImageViewer({ images, index, onClose }: Props) {
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             initialScrollIndex={index}
-            getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+            getItemLayout={(_, i) => ({
+              length: width,
+              offset: width * i,
+              index: i,
+            })}
             onMomentumScrollEnd={onScrollEnd}
             windowSize={3}
             initialNumToRender={1}
@@ -76,7 +81,9 @@ export function ImageViewer({ images, index, onClose }: Props) {
                 source={{ uri: item.large }}
                 style={{ width, height }}
                 resizeMode="contain"
-                accessibilityLabel={`Photo by ${item.attribution.author ?? 'unknown author'}`}
+                accessibilityLabel={`Photo by ${
+                  item.attribution.author ?? 'unknown author'
+                }`}
               />
             )}
           />
@@ -94,12 +101,17 @@ export function ImageViewer({ images, index, onClose }: Props) {
             accessibilityLabel="Close photo viewer"
             hitSlop={8}
           >
-            <Text style={styles.closeText}>×</Text>
+            <X size={22} color={c.textPrimary} strokeWidth={2.2} />
           </Ripple>
         </View>
 
         {a ? (
-          <View style={[styles.attribution, { paddingBottom: insets.bottom + spacing.md }]}>
+          <View
+            style={[
+              styles.attribution,
+              { paddingBottom: insets.bottom + spacing.md },
+            ]}
+          >
             <Text style={styles.line}>
               <Text style={styles.key}>Photo </Text>
               {a.author ?? 'Unknown author'}
@@ -107,7 +119,11 @@ export function ImageViewer({ images, index, onClose }: Props) {
             <Text style={styles.line}>
               <Text style={styles.key}>License </Text>
               {a.licenseUrl ? (
-                <Text style={styles.link} onPress={() => open(a.licenseUrl)} accessibilityRole="link">
+                <Text
+                  style={styles.link}
+                  onPress={() => open(a.licenseUrl)}
+                  accessibilityRole="link"
+                >
                   {a.license ?? 'View license'}
                 </Text>
               ) : (
@@ -117,7 +133,11 @@ export function ImageViewer({ images, index, onClose }: Props) {
             <Text style={styles.line}>
               <Text style={styles.key}>Source </Text>
               {a.sourceUrl ? (
-                <Text style={styles.link} onPress={() => open(a.sourceUrl)} accessibilityRole="link">
+                <Text
+                  style={styles.link}
+                  onPress={() => open(a.sourceUrl)}
+                  accessibilityRole="link"
+                >
                   {a.source ? humanize(a.source) : 'View source'}
                 </Text>
               ) : a.source ? (
@@ -163,7 +183,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.16)',
   },
-  closeText: { color: c.textPrimary, fontSize: fontSize.display, lineHeight: fontSize.display },
   attribution: {
     position: 'absolute',
     left: 0,
@@ -172,7 +191,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
-    backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 45%)',
+    backgroundImage:
+      'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 45%)',
   },
   line: { fontSize: fontSize.small, color: c.textPrimary },
   key: { color: c.textSecondary },

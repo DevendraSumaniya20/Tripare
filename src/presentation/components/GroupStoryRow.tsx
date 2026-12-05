@@ -3,7 +3,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
 import { moderateScale } from 'react-native-size-matters';
 import { fontSize, radius, spacing, type ColorTokens } from '../../core/theme';
-import { useThemedStyles } from '../hooks/useTheme';
+import { LayoutGrid } from 'lucide-react-native';
+import { useTheme, useThemedStyles } from '../hooks/useTheme';
 import { LoadingImage } from './LoadingImage';
 
 export type GroupStory = { id: string; name: string; thumb: string | null };
@@ -23,6 +24,7 @@ export const GroupStoryRow = memo(function GroupStoryRowView({
   onToggle,
   onClear,
 }: Props) {
+  const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const allSelected = selectedIds.length === 0;
 
@@ -42,11 +44,11 @@ export const GroupStoryRow = memo(function GroupStoryRowView({
       >
         <View style={[styles.ring, allSelected && styles.ringSelected]}>
           <View style={[styles.avatar, styles.allAvatar]}>
-            <Text style={styles.allText}>All</Text>
+            <LayoutGrid size={24} color={colors.textOnAccent} strokeWidth={2} />
           </View>
         </View>
         <Text style={[styles.label, allSelected && styles.labelSelected]}>
-          All breeds
+          All
         </Text>
       </Ripple>
 
@@ -111,11 +113,6 @@ const makeStyles = (c: ColorTokens) =>
       backgroundColor: c.accent,
       alignItems: 'center',
       justifyContent: 'center',
-    },
-    allText: {
-      color: c.textOnAccent,
-      fontSize: fontSize.body,
-      fontWeight: '700',
     },
     placeholder: { alignItems: 'center', justifyContent: 'center' },
     placeholderText: {

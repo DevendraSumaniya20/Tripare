@@ -19,8 +19,10 @@ import {
   type BreedListItem,
 } from '../../../domain/usecases/breedList';
 import { activeFilterCount } from '../../../domain/usecases/breedFilters';
+import { CloudAlert, SearchX, WifiOff } from 'lucide-react-native';
 import {
   columnsForWidth,
+  fonts,
   fontSize,
   spacing,
   type ColorTokens,
@@ -32,7 +34,10 @@ import { GroupStoryRow, type GroupStory } from '../../components/GroupStoryRow';
 import { FilterButton } from '../../components/IconButtons';
 import { SearchBar } from '../../components/SearchBar';
 import { SectionHeader } from '../../components/SectionHeader';
-import { BreedListSkeleton, GroupStoryRowSkeleton } from '../../components/Skeleton';
+import {
+  BreedListSkeleton,
+  GroupStoryRowSkeleton,
+} from '../../components/Skeleton';
 import { StatusBanner } from '../../components/StatusBanner';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useNow } from '../../hooks/useNow';
@@ -74,7 +79,8 @@ export default function BreedListScreen({
   }, [dispatch, debouncedQuery]);
 
   const breeds = useMemo(
-    () => (breedsQuery.data ? breedSelectors.selectAll(breedsQuery.data.breeds) : []),
+    () =>
+      breedsQuery.data ? breedSelectors.selectAll(breedsQuery.data.breeds) : [],
     [breedsQuery.data],
   );
   const groups = useMemo(
@@ -100,15 +106,22 @@ export default function BreedListScreen({
     () => buildBreedListItems(breeds, groups, filters),
     [breeds, groups, filters],
   );
-  const shownCount = items.length - items.filter(i => i.type === 'header').length;
+  const shownCount =
+    items.length - items.filter(i => i.type === 'header').length;
 
-  const onToggleGroup = useCallback((id: string) => dispatch(toggleGroup(id)), [dispatch]);
+  const onToggleGroup = useCallback(
+    (id: string) => dispatch(toggleGroup(id)),
+    [dispatch],
+  );
   const onClearGroups = useCallback(() => dispatch(clearGroups()), [dispatch]);
   const clearAll = useCallback(() => {
     setSearchText('');
     dispatch(resetAll());
   }, [dispatch]);
-  const openFilters = useCallback(() => navigation.navigate('Filters'), [navigation]);
+  const openFilters = useCallback(
+    () => navigation.navigate('Filters'),
+    [navigation],
+  );
   const openBreed = useCallback(
     (breedId: string) => navigation.navigate('BreedDetail', { breedId }),
     [navigation],
@@ -134,7 +147,11 @@ export default function BreedListScreen({
         <View style={[styles.cell, styles.cardCell]}>
           <BreedCard
             breed={item.breed}
-            groupName={item.breed.groupId ? groupNames.get(item.breed.groupId) ?? null : null}
+            groupName={
+              item.breed.groupId
+                ? groupNames.get(item.breed.groupId) ?? null
+                : null
+            }
             onPress={openBreed}
           />
         </View>
@@ -152,20 +169,20 @@ export default function BreedListScreen({
 
   const banner = !isOnline ? (
     <StatusBanner
-      tone="neutral"
-      message="You're offline. Showing breeds from your last sync."
+      tone="offline"
+      message="You're offline. Showing saved breeds."
     />
   ) : breedsQuery.isError && breedsQuery.data ? (
     <StatusBanner
       tone="warning"
-      message="Couldn't refresh. Showing your last synced breeds."
+      message="Couldn't update. Showing saved breeds."
       actionLabel="Retry"
       onAction={refresh}
     />
   ) : failedPages > 0 ? (
     <StatusBanner
       tone="warning"
-      message="Some breeds couldn't be loaded."
+      message="Some breeds didn't load."
       actionLabel="Retry"
       onAction={refresh}
     />
@@ -174,7 +191,9 @@ export default function BreedListScreen({
   const listHeader = (
     <View style={styles.listHeader}>
       {banner}
-      {stories.length === 0 && groupsQuery.isLoading && !breedsQuery.isLoading ? (
+      {stories.length === 0 &&
+      groupsQuery.isLoading &&
+      !breedsQuery.isLoading ? (
         <GroupStoryRowSkeleton />
       ) : null}
       {stories.length > 0 ? (
@@ -201,24 +220,24 @@ export default function BreedListScreen({
     </View>
   ) : breedsQuery.isError && !breedsQuery.data ? (
     <EmptyState
+      icon={isOnline ? CloudAlert : WifiOff}
       title="Couldn't load breeds"
       message={
         isOnline
-          ? 'Something went wrong talking to the server.'
-          : 'Connect to the internet to load breeds for the first time.'
+          ? "The server didn't respond."
+          : 'Go online once to download the breeds.'
       }
       actionLabel="Try again"
       onAction={refresh}
     />
   ) : (
     <EmptyState
-      title="No breeds match"
+      icon={SearchX}
+      title="No matches"
       message={
-        filters.query
-          ? `Nothing found for “${filters.query}”.`
-          : 'Try removing a filter.'
+        filters.query ? `Nothing for “${filters.query}”.` : 'Try fewer filters.'
       }
-      actionLabel="Clear filters"
+      actionLabel="Clear all"
       onAction={clearAll}
     />
   );
@@ -232,22 +251,27 @@ export default function BreedListScreen({
             <View
               style={[
                 styles.syncDot,
-                { backgroundColor: isOnline ? colors.success : colors.textMuted },
+                {
+                  backgroundColor: isOnline ? colors.success : colors.textMuted,
+                },
               ]}
             />
             <Text style={styles.syncText}>{syncLabel}</Text>
           </View>
         </View>
-        <Text style={styles.title}>Find your breed</Text>
+        <Text style={styles.title}>Dog breeds</Text>
         <View style={styles.searchRow}>
           <View style={styles.searchField}>
             <SearchBar
               value={searchText}
               onChangeText={setSearchText}
-              placeholder="Search by name or nickname"
+              placeholder="Search breeds"
             />
           </View>
-          <FilterButton count={activeFilterCount(filters)} onPress={openFilters} />
+          <FilterButton
+            count={activeFilterCount(filters)}
+            onPress={openFilters}
+          />
         </View>
       </View>
 
@@ -304,10 +328,9 @@ const makeStyles = (c: ColorTokens) =>
     syncDot: { width: 7, height: 7, borderRadius: 4 },
     syncText: { fontSize: fontSize.caption, color: c.textSecondary },
     title: {
-      fontSize: fontSize.display,
-      fontWeight: '800',
+      fontFamily: fonts.display,
+      fontSize: fontSize.display + 6,
       color: c.textPrimary,
-      letterSpacing: -0.5,
     },
     // Negative margin cancels the list's horizontal padding so the story row and banner go edge to edge.
     listHeader: {
