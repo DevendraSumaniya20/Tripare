@@ -34,7 +34,17 @@ RTK Query (`@reduxjs/toolkit/query`) on top of the existing Redux Toolkit store.
 _TBD_
 
 ## List performance: payload richness per row
-_TBD_
+`@shopify/flash-list` v2 (JS-only, cell recycling) with `getItemType` separating section headers from cards
+and `overrideItemLayout` making headers span all columns. Each row carries a full `Breed` (traits, coat,
+origin, up to 10 images), so cards are `memo`'d, derive only cheap values (size band, first two
+temperament tags), and filtering/sectioning runs once per input change in `buildBreedListItems` (memoized).
+Columns: 2 on phones, 3 at ≥600pt, 4 at ≥900pt.
+
+## UI theme
+`src/core/theme/colors.ts` holds light and dark tokens (warm off-white canvas, white cards, one orange
+accent). Screens pick tokens via `useTheme`; sizes come from `react-native-size-matters`.
 
 ## Image caching
-_TBD_
+Variants: thumb 200×200, medium 450×600, large 900×1200 (WebP, ~20 / 60 / 195 KB).
+List cards use **medium**: it matches the 3:4 card and stays sharp at 2 columns. Group avatars use **thumb**.
+Currently React Native's built-in HTTP image cache. Size-limited disk cache: _TBD_

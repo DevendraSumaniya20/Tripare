@@ -1,39 +1,307 @@
-import { Text, View } from 'react-native';
-import Ripple from 'react-native-material-ripple';
-import { ScaledSheet } from 'react-native-size-matters';
-import { useAppSelector } from '../../store';
+import { useCallback, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { FlashList, type ListRenderItem } from '@shopify/flash-list';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  breedSelectors,
+  groupSelectors,
+  useGetBreedsQuery,
+  useGetGroupsQuery,
+} from '../../../data/remote/dogApi';
+import {
+  buildBreedListItems,
+  type BreedListItem,
+} from '../../../domain/usecases/breedList';
+import {
+  columnsForWidth,
+  fontSize,
+  spacing,
+  type ColorTokens,
+} from '../../../core/theme';
+import { formatRelativeTime } from '../../../core/utils/time';
+import { BreedCard } from '../../components/BreedCard';
+import { EmptyState } from '../../components/EmptyState';
+import { GroupStoryRow, type GroupStory } from '../../components/GroupStoryRow';
+import { SearchBar } from '../../components/SearchBar';
+import { SectionHeader } from '../../components/SectionHeader';
+import { StatusBanner } from '../../components/StatusBanner';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { useNow } from '../../hooks/useNow';
+import { useTheme, useThemedStyles } from '../../hooks/useTheme';
 import type { RootStackScreenProps } from '../../navigation/types';
+import { useAppSelector } from '../../store';
 
-// Placeholder until the breed list feature lands.
+const SEARCH_DEBOUNCE_MS = 250;
+const GUTTER = spacing.sm;
+
 export default function BreedListScreen({
   navigation,
 }: RootStackScreenProps<'BreedList'>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
+  const insets = useSafeAreaInsets();
+  const numColumns = columnsForWidth(useWindowDimensions().width);
   const isOnline = useAppSelector(state => state.network.isOnline);
+  const now = useNow(60_000);
+
+  const breedsQuery = useGetBreedsQuery();
+  const groupsQuery = useGetGroupsQuery();
+
+  const [query, setQuery] = useState('');
+  const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
+  const [groupIds, setGroupIds] = useState<string[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const breeds = useMemo(
+    () => (breedsQuery.data ? breedSelectors.selectAll(breedsQuery.data.breeds) : []),
+    [breedsQuery.data],
+  );
+  const groups = useMemo(
+    () => (groupsQuery.data ? groupSelectors.selectAll(groupsQuery.data) : []),
+    [groupsQuery.data],
+  );
+  const groupNames = useMemo(
+    () => new Map(groups.map(g => [g.id, g.name])),
+    [groups],
+  );
+  const stories = useMemo<GroupStory[]>(
+    () =>
+      groups.map(g => ({
+        id: g.id,
+        name: g.name,
+        thumb:
+          breeds.find(b => b.groupId === g.id && b.images.length > 0)?.images[0]
+            .thumb ?? null,
+      })),
+    [groups, breeds],
+  );
+  const items = useMemo(
+    () => buildBreedListItems(breeds, groups, { query: debouncedQuery, groupIds }),
+    [breeds, groups, debouncedQuery, groupIds],
+  );
+  const shownCount = items.length - items.filter(i => i.type === 'header').length;
+
+  const toggleGroup = useCallback(
+    (id: string) =>
+      setGroupIds(prev =>
+        prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id],
+      ),
+    [],
+  );
+  const clearGroups = useCallback(() => setGroupIds([]), []);
+  const clearAll = useCallback(() => {
+    setQuery('');
+    setGroupIds([]);
+  }, []);
+  const openBreed = useCallback(
+    (breedId: string) => navigation.navigate('BreedDetail', { breedId }),
+    [navigation],
+  );
+  const { refetch: refetchBreeds } = breedsQuery;
+  const { refetch: refetchGroups } = groupsQuery;
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([refetchBreeds(), refetchGroups()]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refetchBreeds, refetchGroups]);
+
+  const renderItem = useCallback<ListRenderItem<BreedListItem>>(
+    ({ item }) =>
+      item.type === 'header' ? (
+        <View style={styles.cell}>
+          <SectionHeader title={item.title} count={item.count} />
+        </View>
+      ) : (
+        <View style={[styles.cell, styles.cardCell]}>
+          <BreedCard
+            breed={item.breed}
+            groupName={item.breed.groupId ? groupNames.get(item.breed.groupId) ?? null : null}
+            onPress={openBreed}
+          />
+        </View>
+      ),
+    [styles, groupNames, openBreed],
+  );
+
+  const fetchedAt = breedsQuery.data?.fetchedAt;
+  const syncLabel = breedsQuery.isLoading
+    ? 'Syncing…'
+    : fetchedAt
+    ? `Last synced ${formatRelativeTime(fetchedAt, now)}`
+    : 'Not synced yet';
+  const failedPages = breedsQuery.data?.failedPages.length ?? 0;
+
+  const banner = !isOnline ? (
+    <StatusBanner
+      tone="neutral"
+      message="You're offline. Showing breeds from your last sync."
+    />
+  ) : breedsQuery.isError && breedsQuery.data ? (
+    <StatusBanner
+      tone="warning"
+      message="Couldn't refresh. Showing your last synced breeds."
+      actionLabel="Retry"
+      onAction={refresh}
+    />
+  ) : failedPages > 0 ? (
+    <StatusBanner
+      tone="warning"
+      message="Some breeds couldn't be loaded."
+      actionLabel="Retry"
+      onAction={refresh}
+    />
+  ) : null;
+
+  const listHeader = (
+    <View style={styles.listHeader}>
+      {banner}
+      {stories.length > 0 ? (
+        <GroupStoryRow
+          groups={stories}
+          selectedIds={groupIds}
+          onToggle={toggleGroup}
+          onClear={clearGroups}
+        />
+      ) : null}
+      {breeds.length > 0 ? (
+        <Text style={styles.resultCount}>
+          {shownCount === breeds.length
+            ? `${breeds.length} ${breeds.length === 1 ? 'breed' : 'breeds'}`
+            : `${shownCount} of ${breeds.length} breeds`}
+        </Text>
+      ) : null}
+    </View>
+  );
+
+  const emptyState = breedsQuery.isLoading ? (
+    <View style={styles.loading}>
+      <ActivityIndicator color={colors.accent} />
+      <Text style={styles.loadingText}>Fetching breeds…</Text>
+    </View>
+  ) : breedsQuery.isError && !breedsQuery.data ? (
+    <EmptyState
+      title="Couldn't load breeds"
+      message={
+        isOnline
+          ? 'Something went wrong talking to the server.'
+          : 'Connect to the internet to load breeds for the first time.'
+      }
+      actionLabel="Try again"
+      onAction={refresh}
+    />
+  ) : (
+    <EmptyState
+      title="No breeds match"
+      message={
+        debouncedQuery ? `Nothing found for “${debouncedQuery}”.` : undefined
+      }
+      actionLabel="Clear filters"
+      onAction={clearAll}
+    />
+  );
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>{isOnline ? 'Online' : 'Offline'}</Text>
-      <Ripple
-        style={styles.button}
-        onPress={() =>
-          navigation.navigate('BreedDetail', { breedId: 'placeholder' })
+    <View style={[styles.screen, { paddingTop: insets.top + spacing.md }]}>
+      <View style={styles.header}>
+        <View style={styles.brandRow}>
+          <Text style={styles.brand}>Tripare</Text>
+          <View style={styles.syncRow}>
+            <View
+              style={[
+                styles.syncDot,
+                { backgroundColor: isOnline ? colors.success : colors.textMuted },
+              ]}
+            />
+            <Text style={styles.syncText}>{syncLabel}</Text>
+          </View>
+        </View>
+        <Text style={styles.title}>Find your breed</Text>
+        <SearchBar
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search by name or nickname"
+        />
+      </View>
+
+      <FlashList
+        key={numColumns}
+        data={items}
+        renderItem={renderItem}
+        keyExtractor={item => item.key}
+        getItemType={item => item.type}
+        numColumns={numColumns}
+        overrideItemLayout={(layout, item) => {
+          if (item.type === 'header') {
+            layout.span = numColumns;
+          }
+        }}
+        ListHeaderComponent={listHeader}
+        ListEmptyComponent={emptyState}
+        contentContainerStyle={{
+          paddingHorizontal: spacing.lg - GUTTER / 2,
+          paddingBottom: insets.bottom + spacing.xl,
+        }}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
+          />
         }
-        accessibilityRole="button"
-      >
-        <Text style={styles.buttonText}>Open sample detail</Text>
-      </Ripple>
+      />
     </View>
   );
 }
 
-const styles = ScaledSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  text: { fontSize: '16@ms', marginBottom: '12@vs' },
-  button: {
-    paddingHorizontal: '16@s',
-    paddingVertical: '10@vs',
-    borderRadius: '8@ms',
-    backgroundColor: '#3b5bdb',
-  },
-  buttonText: { color: '#fff', fontSize: '14@ms' },
-});
+const makeStyles = (c: ColorTokens) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: c.background },
+    header: {
+      paddingHorizontal: spacing.lg,
+      paddingBottom: spacing.md,
+      gap: spacing.md,
+    },
+    brandRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    brand: { fontSize: fontSize.title, fontWeight: '800', color: c.accent },
+    syncRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+    syncDot: { width: 7, height: 7, borderRadius: 4 },
+    syncText: { fontSize: fontSize.caption, color: c.textSecondary },
+    title: {
+      fontSize: fontSize.display,
+      fontWeight: '800',
+      color: c.textPrimary,
+      letterSpacing: -0.5,
+    },
+    // Negative margin cancels the list's horizontal padding so the story row and banner go edge to edge.
+    listHeader: {
+      marginHorizontal: -(spacing.lg - GUTTER / 2),
+      paddingTop: spacing.xs,
+      gap: spacing.md,
+    },
+    resultCount: {
+      paddingHorizontal: spacing.lg,
+      fontSize: fontSize.small,
+      color: c.textMuted,
+    },
+    cell: { paddingHorizontal: GUTTER / 2 },
+    cardCell: { paddingBottom: spacing.lg },
+    loading: { alignItems: 'center', paddingTop: spacing.xxl, gap: spacing.sm },
+    loadingText: { fontSize: fontSize.small, color: c.textSecondary },
+  });

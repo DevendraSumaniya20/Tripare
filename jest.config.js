@@ -5,6 +5,6 @@ module.exports = {
     './jest.setup.js',
   ],
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community|-async-storage)?|@react-navigation|react-native-.*|react-redux|@reduxjs/toolkit|redux|immer|reselect)/)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community|-async-storage)?|@react-navigation|react-native-.*|@shopify/flash-list|react-redux|@reduxjs/toolkit|redux|immer|reselect)/)',
   ],
 };

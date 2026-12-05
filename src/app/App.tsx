@@ -7,9 +7,25 @@ import {
   NavigationContainer,
 } from '@react-navigation/native';
 import { Provider } from 'react-redux';
+import { darkColors, lightColors, type ColorTokens } from '../core/theme';
 import { store } from '../presentation/store';
 import RootNavigator from '../presentation/navigation/RootNavigator';
 import { useNetworkListener } from './providers/useNetworkListener';
+
+const navTheme = (base: typeof DefaultTheme, c: ColorTokens) => ({
+  ...base,
+  colors: {
+    ...base.colors,
+    primary: c.accent,
+    background: c.background,
+    card: c.surface,
+    text: c.textPrimary,
+    border: c.border,
+  },
+});
+
+const lightNavTheme = navTheme(DefaultTheme, lightColors);
+const darkNavTheme = navTheme(DarkTheme, darkColors);
 
 export default function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -20,7 +36,7 @@ export default function App() {
       <Provider store={store}>
         <SafeAreaProvider>
           <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-          <NavigationContainer theme={isDarkMode ? DarkTheme : DefaultTheme}>
+          <NavigationContainer theme={isDarkMode ? darkNavTheme : lightNavTheme}>
             <RootNavigator />
           </NavigationContainer>
         </SafeAreaProvider>
