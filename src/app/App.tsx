@@ -1,6 +1,6 @@
-import { StatusBar, StyleSheet, View } from 'react-native';
+import { StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   DarkTheme,
   DefaultTheme,
@@ -8,7 +8,8 @@ import {
   type LinkingOptions,
 } from '@react-navigation/native';
 import { Provider } from 'react-redux';
-import { darkColors, lightColors, type ColorTokens } from '../core/theme';
+import { darkColors, lightColors, spacing, type ColorTokens } from '../core/theme';
+import { BreedListSkeleton } from '../presentation/components/Skeleton';
 import { useTheme } from '../presentation/hooks/useTheme';
 import { store } from '../presentation/store';
 import RootNavigator from '../presentation/navigation/RootNavigator';
@@ -52,10 +53,22 @@ function AppShell() {
   const cacheReady = useOfflineSync();
   useImagePrefetch();
   const { colors, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
 
-  // Reading two small AsyncStorage keys takes milliseconds; the native splash covers it.
+  // Reading the saved catalog (~1.6 MB JSON) takes a moment on slower devices: show the list's
+  // skeleton meanwhile instead of a blank screen.
   if (!themeReady || !cacheReady) {
-    return <View style={[styles.root, { backgroundColor: colors.background }]} />;
+    return (
+      <View
+        style={[
+          styles.root,
+          { backgroundColor: colors.background, paddingTop: insets.top + spacing.xxl * 4 },
+        ]}
+      >
+        <BreedListSkeleton width={width} />
+      </View>
+    );
   }
 
   return (
