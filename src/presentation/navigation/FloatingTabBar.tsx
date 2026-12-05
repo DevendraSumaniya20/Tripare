@@ -6,7 +6,6 @@ import { moderateScale } from 'react-native-size-matters';
 import { fontSize, radius, spacing, type ColorTokens } from '../../core/theme';
 import { useThemedStyles } from '../hooks/useTheme';
 
-/** Dark floating pill tab bar, as in the reference design. */
 export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();

@@ -30,7 +30,6 @@ const open = (url: string | null) => {
   }
 };
 
-/** Full-screen swipeable viewer (large variant) with author / license / source attribution. */
 export function ImageViewer({ images, index, onClose }: Props) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();

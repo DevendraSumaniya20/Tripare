@@ -42,7 +42,6 @@ type BlockProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** A pulsing placeholder block. */
 export function Skeleton({ width = '100%', height = 12, round = radius.sm, style }: BlockProps) {
   const { colors } = useTheme();
   usePulse();
@@ -99,7 +98,6 @@ export function GroupStoryRowSkeleton() {
   );
 }
 
-/** List body while the first sync runs: group row, a section header, then a card grid. */
 export function BreedListSkeleton({ width }: { width: number }) {
   const styles = useThemedStyles(makeStyles);
   const columns = columnsForWidth(width);
@@ -121,7 +119,6 @@ export function BreedListSkeleton({ width }: { width: number }) {
   );
 }
 
-/** Detail layout: hero, title, stat card, tabs, paragraph lines. */
 export function BreedDetailSkeleton({ heroHeight }: { heroHeight: number }) {
   const styles = useThemedStyles(makeStyles);
   return (

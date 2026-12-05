@@ -46,7 +46,6 @@ const linking: LinkingOptions<RootStackParamList> = {
 const lightNavTheme = navTheme(DefaultTheme, lightColors);
 const darkNavTheme = navTheme(DarkTheme, darkColors);
 
-/** Everything that needs the store: theme, offline cache seeding, navigation. */
 function AppShell() {
   useNetworkListener();
   const themeReady = useThemePreferencePersistence();

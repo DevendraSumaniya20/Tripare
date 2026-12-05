@@ -38,7 +38,6 @@ export function layoutMasonry(
   return columns;
 }
 
-/** Two-column masonry grid (medium variant); tap opens the full-screen viewer. */
 export const MasonryGallery = memo(function MasonryGalleryView({
   images,
   width,

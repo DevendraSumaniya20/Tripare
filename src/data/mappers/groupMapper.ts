@@ -19,7 +19,6 @@ export function mapGroup(resource: unknown): Group | null {
   };
 }
 
-/** Parses the groups list. Returns null if the payload has no `data` array. */
 export function mapGroupList(payload: unknown): Group[] | null {
   const data = asObject(payload).data;
   if (!Array.isArray(data)) {

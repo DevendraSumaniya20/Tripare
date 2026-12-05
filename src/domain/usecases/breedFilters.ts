@@ -42,7 +42,6 @@ export const EMPTY_FILTERS: BreedFilters = {
   traitMin: { goodWithChildren: 0, goodWithDogs: 0, goodWithStrangers: 0 },
 };
 
-/** Case-insensitive match on name or any alternative name. */
 export function matchesQuery(breed: Breed, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (q === '') {

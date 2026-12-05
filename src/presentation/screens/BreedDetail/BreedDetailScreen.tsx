@@ -112,7 +112,6 @@ export default function BreedDetailScreen({
 
   const hero = breed.images[0];
   const band = sizeBandOf(breed);
-  // Compact header (safe-area inset + bar) fades in once the photo has scrolled under it.
   const headerHeight = insets.top + HEADER_BAR_HEIGHT;
   const fadeStart = heroHeight - headerHeight - spacing.xxl;
   const headerOpacity = scrollY.interpolate({
@@ -351,7 +350,6 @@ const makeStyles = (c: ColorTokens) =>
       backgroundColor: c.accentSoft,
     },
     heroInitial: { fontSize: fontSize.display * 2, fontWeight: '800', color: c.accent },
-    // The sheet slides up over the photo, like the reference profile card.
     sheet: {
       marginTop: -SHEET_OVERLAP,
       borderTopLeftRadius: radius.lg * 1.6,

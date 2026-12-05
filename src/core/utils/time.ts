@@ -4,7 +4,6 @@ const DAY = 24 * HOUR;
 
 const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'} ago`;
 
-/** "just now", "5 minutes ago", "2 hours ago", "3 days ago". */
 export function formatRelativeTime(timestamp: number, now: number): string {
   const diff = Math.max(0, now - timestamp);
   if (diff < MINUTE) {

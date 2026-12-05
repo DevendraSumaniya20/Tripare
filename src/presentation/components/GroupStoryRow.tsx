@@ -17,7 +17,6 @@ type Props = {
 
 const shortName = (name: string) => name.replace(/ (Group|Class)$/, '');
 
-/** Story-style row of circular group avatars; multi-select group filter. */
 export const GroupStoryRow = memo(function GroupStoryRowView({
   groups,
   selectedIds,

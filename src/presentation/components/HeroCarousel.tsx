@@ -26,7 +26,6 @@ type Props = {
 
 const AUTOPLAY_MS = 4000;
 
-/** Next slide index, wrapping back to the first after the last. */
 export const nextSlide = (index: number, count: number) => (count === 0 ? 0 : (index + 1) % count);
 
 /**

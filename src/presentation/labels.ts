@@ -29,6 +29,5 @@ export const COAT_LABELS: Record<CoatFilter, string> = {
   hairless: 'Hairless',
 };
 
-/** "wikimedia_commons" -> "Wikimedia Commons". */
 export const humanize = (value: string) =>
   value.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());

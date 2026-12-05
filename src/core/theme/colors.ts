@@ -1,5 +1,3 @@
-// Warm, minimal palette: off-white canvas, white cards, one orange accent.
-
 const palette = {
   orange600: '#E8703A',
   orange500: '#F2844F',

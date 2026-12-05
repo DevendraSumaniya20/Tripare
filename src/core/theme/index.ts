@@ -2,7 +2,6 @@ import { moderateScale } from 'react-native-size-matters';
 
 export { darkColors, lightColors, type ColorTokens } from './colors';
 
-/** 4pt grid, scaled for screen size. */
 export const spacing = {
   xs: moderateScale(4),
   sm: moderateScale(8),
@@ -27,6 +26,5 @@ export const fontSize = {
   display: moderateScale(28),
 } as const;
 
-/** Grid columns by window width: phones 2, small tablets 3, large tablets 4. */
 export const columnsForWidth = (width: number): number =>
   width >= 900 ? 4 : width >= 600 ? 3 : 2;

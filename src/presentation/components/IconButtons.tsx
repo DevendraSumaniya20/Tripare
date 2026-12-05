@@ -6,7 +6,6 @@ import { useThemedStyles } from '../hooks/useTheme';
 
 const SIZE = moderateScale(48);
 
-/** Square-ish button with a sliders glyph and an optional count badge. */
 export function FilterButton({ count, onPress }: { count: number; onPress: () => void }) {
   const styles = useThemedStyles(makeStyles);
   const active = count > 0;
@@ -43,7 +42,6 @@ export function FilterButton({ count, onPress }: { count: number; onPress: () =>
   );
 }
 
-/** Round translucent back button for use over photos. */
 export function BackButton({ onPress }: { onPress: () => void }) {
   const styles = useThemedStyles(makeStyles);
   return (

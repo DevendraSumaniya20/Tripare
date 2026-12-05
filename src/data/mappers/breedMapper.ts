@@ -122,13 +122,11 @@ export function mapBreed(resource: unknown): Breed | null {
 
 export type BreedPage = {
   breeds: Breed[];
-  /** Total records across all pages, from meta.pagination.records. */
   totalRecords: number | null;
   /** Resources dropped because they lacked an id or name. */
   droppedCount: number;
 };
 
-/** Parses a list response. Returns null if the payload has no `data` array. */
 export function mapBreedPage(payload: unknown): BreedPage | null {
   const body = asObject(payload);
   if (!Array.isArray(body.data)) {
@@ -146,7 +144,6 @@ export function mapBreedPage(payload: unknown): BreedPage | null {
   };
 }
 
-/** Parses a single-breed response (`{ data: resource }`). */
 export function mapBreedResponse(payload: unknown): Breed | null {
   return mapBreed(asObject(payload).data);
 }
