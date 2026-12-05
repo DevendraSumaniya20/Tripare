@@ -3,7 +3,7 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Ripple from 'react-native-material-ripple';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { moderateScale } from 'react-native-size-matters';
-import { PawPrint, Settings, type LucideIcon } from 'lucide-react-native';
+import { PawPrint, Settings, type LucideIcon } from '../icons';
 import { fontSize, radius, spacing, type ColorTokens } from '../../core/theme';
 import { useTheme, useThemedStyles } from '../hooks/useTheme';
 

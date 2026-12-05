@@ -12,7 +12,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import Ripple from 'react-native-material-ripple';
-import { X } from 'lucide-react-native';
+import { X } from '../icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BreedImage } from '../../domain/entities/Breed';
 import { darkColors, fontSize, radius, spacing } from '../../core/theme';

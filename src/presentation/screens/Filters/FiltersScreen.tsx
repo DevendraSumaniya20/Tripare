@@ -11,7 +11,7 @@ import {
   type HypoallergenicFilter,
 } from '../../../domain/usecases/breedFilters';
 import { SIZE_BAND_LABELS } from '../../../domain/usecases/breedSize';
-import { X } from 'lucide-react-native';
+import { X } from '../../icons';
 import {
   fonts,
   fontSize,

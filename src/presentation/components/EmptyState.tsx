@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
-import type { LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from '../icons';
 import {
   fonts,
   fontSize,

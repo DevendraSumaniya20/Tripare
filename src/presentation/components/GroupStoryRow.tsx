@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
 import { moderateScale } from 'react-native-size-matters';
 import { fontSize, radius, spacing, type ColorTokens } from '../../core/theme';
-import { LayoutGrid } from 'lucide-react-native';
+import { LayoutGrid } from '../icons';
 import { useTheme, useThemedStyles } from '../hooks/useTheme';
 import { LoadingImage } from './LoadingImage';
 

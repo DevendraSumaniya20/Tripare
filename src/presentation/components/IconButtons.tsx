@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
 import { moderateScale } from 'react-native-size-matters';
-import { ChevronLeft, SlidersHorizontal } from 'lucide-react-native';
+import { ChevronLeft, SlidersHorizontal } from '../icons';
 import { fontSize, radius, type ColorTokens } from '../../core/theme';
 import { useTheme, useThemedStyles } from '../hooks/useTheme';
 

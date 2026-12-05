@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
-import { CircleAlert, WifiOff } from 'lucide-react-native';
+import { CircleAlert, WifiOff } from '../icons';
 import { fontSize, radius, spacing, type ColorTokens } from '../../core/theme';
 import { useTheme, useThemedStyles } from '../hooks/useTheme';
 

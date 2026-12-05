@@ -1,7 +1,7 @@
 import { StyleSheet, TextInput, View } from 'react-native';
 import Ripple from 'react-native-material-ripple';
 import { moderateScale } from 'react-native-size-matters';
-import { Search, X } from 'lucide-react-native';
+import { Search, X } from '../icons';
 import { fontSize, radius, spacing, type ColorTokens } from '../../core/theme';
 import { useTheme, useThemedStyles } from '../hooks/useTheme';
 

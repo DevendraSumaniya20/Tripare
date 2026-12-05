@@ -13,7 +13,7 @@ import {
   type BreedListItem,
 } from '../../../domain/usecases/breedList';
 import { activeFilterCount } from '../../../domain/usecases/breedFilters';
-import { CloudAlert, SearchX, WifiOff } from 'lucide-react-native';
+import { CloudAlert, SearchX, WifiOff } from '../../icons';
 import {
   columnsForWidth,
   fonts,
