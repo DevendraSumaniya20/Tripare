@@ -1,61 +1,162 @@
 # Technical Decisions
 
-## Framework
-Bare React Native (React Native CLI) + TypeScript strict mode.
+Each decision lists what was chosen, why, and what was traded away.
 
-## State management
-Redux Toolkit + react-redux. Rationale: _TBD_
+## Framework: bare React Native CLI + TypeScript strict
 
-## Navigation
-React Navigation stack navigator (`@react-navigation/stack`), typed via `RootStackParamList`.
+- React Native 0.88 (New Architecture), created with `@react-native-community/cli`. No Expo.
+- `strict: true` via `@react-native/typescript-config`. No `any` in `src/`: untrusted JSON enters as
+  `unknown` and is narrowed by the guards in `src/core/utils/guards.ts`.
 
-## UI utilities
-- `react-native-size-matters` for scaled sizing (`ScaledSheet`, `@s` / `@vs` / `@ms`).
-- `react-native-material-ripple` for touch feedback.
+## State management: Redux Toolkit (+ RTK Query)
 
-## Persistence
-`@react-native-async-storage/async-storage` v3, one named database (`createAsyncStorage('tripare')`).
-`src/data/local/keyValueStorage.ts` stores JSON and validates every read with a type guard;
-corrupt or unexpected values read as missing. Repositories in `src/data/repositories` implement
-the interfaces in `src/domain/repositories`. Rationale: _TBD_
+**Why:**
+- The data layer (RTK Query) and the UI state (filters, theme, network status) live in **one store**, so
+  the list, the Filters modal and the group row all read the same filter state without prop drilling.
+- RTK Query gives request de-duplication, cache lifetimes, `refetch`, and `upsertQueryData` for seeding
+  the cache from disk. Building the same on Zustand/Jotai would mean hand-writing a cache.
+- `createEntityAdapter` gives the **normalized cache** the brief asks for (`ids` + `entities`) with
+  sorted selectors.
 
-## API layer
-RTK Query (`@reduxjs/toolkit/query`) on top of the existing Redux Toolkit store.
+**Trade-off:** more boilerplate than Zustand. Redux's dev-only immutability/serializability checks walk the
+whole 283-breed state on every action. Measured at 34–38 ms, over their 32 ms budget, so the RTK Query
+slice is excluded and the budget raised to 128 ms (`src/presentation/store/index.ts`). Production builds
+don't run these checks.
 
-- **Page size 48:** the API defaults to 30/page (10 pages). `page[size]=48` gives the 6 pages the brief describes.
-- **Normalized cache:** `createEntityAdapter` for breeds and groups.
-- **Retry:** RTK `retry` with a `retryCondition`: up to 3 retries for network errors, 408, 429 and 5xx.
-  4xx and bad payloads fail fast.
-- **Messy data:** a survey of all 283 live records found 1 breed without coat or traits, 4–6 without heights,
-  61 images with null author, 197 with null license URL, and up to 10 images per breed.
-  Mappers read from `unknown` with type guards and map gaps to `null` instead of crashing.
+## Persistence: AsyncStorage v3
+
+**Why AsyncStorage over SQLite/WatermelonDB:**
+- The access pattern is "load the whole catalog at start, replace it after sync". There are no relational
+  queries: filtering and search run in memory over 283 rows, which takes well under a frame.
+- One read on launch is fast and simple: the 283-breed snapshot is 1.6 MB of JSON and parses in ~7 ms (Node, measured). SQLite would add a native schema, migrations and
+  row mapping for no query benefit at this size.
+- v3 stores data in a named SQLite-backed database (`createAsyncStorage('tripare')`), so there's no 2 MB
+  per-key ceiling.
+
+**Trade-off:** if the catalog grew to tens of thousands of rows, or needed partial updates and indexed queries,
+SQLite (e.g. `op-sqlite`) would win.
+
+### Schema
+
+| Key | Shape | Written |
+|---|---|---|
+| `catalog/breeds` | `{ version: 1, savedAt: number, breeds: Breed[] }` | after every successful `getBreeds` |
+| `catalog/groups` | `{ version: 1, groups: Group[] }` | after every successful `getGroups` |
+| `settings/themePreference` | `"system" \| "light" \| "dark"` | whenever the user changes it |
+
+- `Breed` / `Group` are the domain entities (`src/domain/entities`), already cleaned by the mappers.
+- **Versioning:** `CATALOG_SCHEMA_VERSION` in `src/data/local/catalogStorage.ts`. A stored snapshot with a
+  different version is ignored, which forces a refetch instead of crashing on an old shape.
+- **Validation on read:** every row needs a string `id` and `name`, otherwise the snapshot reads as missing.
+
+## API layer: RTK Query with retry
+
+- `fetchBaseQuery` + `retry` (`src/data/remote/baseQuery.ts`): exponential backoff with jitter (RTK
+  default, ~300 ms × 2^attempt), up to **3 retries**, only for network errors, timeouts, 408, 429 and 5xx.
+  Other 4xx errors and bad payloads fail fast. 15 s timeout.
+- **Merging the 6 pages:** `getBreeds` fetches page 1 (to read `meta.pagination.records`), then pages 2–6
+  in parallel. The results merge into one `EntityState<Breed>`, sorted by name and de-duplicated by id.
+- **Page size 48:** the API defaults to 30/page (10 pages). `page[size]=48` gives the brief's 6 pages.
+- **Messy data:** a survey of all 283 live records found:
+  - 1 breed with no coat or traits;
+  - 4–6 breeds with no heights;
+  - 61 images with a null author and 197 with a null license URL;
+  - up to 10 images per breed.
+  
+  Mappers (`src/data/mappers`) read from `unknown`, map every gap to `null`, swap reversed ranges, and drop
+  only records with no id or name.
 
 ## Offline sync strategy
-_TBD_
 
-## List performance: payload richness per row
-`@shopify/flash-list` v2 (JS-only, cell recycling) with `getItemType` separating section headers from cards
-and `overrideItemLayout` making headers span all columns. Each row carries a full `Breed` (traits, coat,
-origin, up to 10 images), so cards are `memo`'d, derive only cheap values (size band, first two
-temperament tags), and filtering/sectioning runs once per input change in `buildBreedListItems` (memoized).
-Columns: 2 on phones, 3 at ≥600pt, 4 at ≥900pt.
-
-## Filters
-State lives in a Redux `filters` slice so the list, the group story row and the Filters modal share it.
-Matching (`src/domain/usecases/breedFilters.ts`) is OR within a category and AND across categories.
-A breed missing the data a filter needs (no weight, no hypoallergenic flag, unrated trait) is excluded
-while that filter is on. "Wire" matches `coat.type`, since the API has no `wire` coat length.
-
-## Detail gallery
-Masonry grid (2 columns, greedy shortest-column placement, staggered tile ratios) using the **medium**
-variant. Tapping opens a full-screen swipeable viewer on the **large** variant with author, license and
-source links for every photo.
-
-## UI theme
-`src/core/theme/colors.ts` holds light and dark tokens (warm off-white canvas, white cards, one orange
-accent). Screens pick tokens via `useTheme`; sizes come from `react-native-size-matters`.
+1. **Hydrate first.** On launch, `useOfflineSync` reads `catalog/*` from AsyncStorage and seeds the RTK Query
+   cache with `upsertQueryData` before any screen mounts. The list renders from disk, so it works fully
+   offline and stays under 3 s to interactive.
+2. **Then sync.** Once hydrated, it force-refetches breeds and groups if online.
+3. **Background sync on reconnect.** NetInfo updates `network.isOnline`, and an offline→online transition
+   triggers the same refetch automatically.
+4. **Persist every success.** The queries save their result to disk.
+5. **Partial failures.** If page 1 fails, the query errors but RTK Query keeps the cached data, and the list
+   shows a "Couldn't refresh" banner. If a later page fails, the fresh pages are merged over the saved
+   snapshot, so no breeds disappear. `failedPages` drives a "Some breeds couldn't be loaded" banner with Retry.
+6. **Freshness.** `fetchedAt` is persisted as `savedAt` and shown as "Last synced 2 hours ago" in the list
+   header and on the More tab. It re-renders every minute.
 
 ## Image caching
-Variants: thumb 200×200, medium 450×600, large 900×1200 (WebP, ~20 / 60 / 195 KB).
-List cards use **medium**: it matches the 3:4 card and stays sharp at 2 columns. Group avatars use **thumb**.
-Currently React Native's built-in HTTP image cache. Size-limited disk cache: _TBD_
+
+| Variant | Size | Used for | When it's fetched |
+|---|---|---|---|
+| thumb | 200×200, ~20 KB | group avatars | on demand |
+| medium | 450×600, ~60 KB | list cards, masonry tiles, hero placeholder | **prefetched after each sync** |
+| large | 900×1200, ~195 KB | detail hero, full-screen viewer | on demand only |
+
+- **Prefetch:** after each sync, the first photo of every breed is prefetched in `medium` (~17 MB for 283
+  breeds), 4 at a time, so the list has photos offline. It's skipped on metered connections
+  (NetInfo `isConnectionExpensive`).
+- **Upgrade:** the detail hero shows the cached `medium` immediately and the `large` loads over it
+  (progressive).
+- **Size limits (native):**
+  - iOS: `URLCache.shared` capped at 30 MB memory / 150 MB disk (`AppDelegate.swift`). RN's image loader
+    uses that session cache.
+  - Android: Fresco main disk cache capped at 150 MB through `MainPackageConfig` (`MainApplication.kt`).
+  - Both evict least-recently-used entries past the limit.
+
+## List performance: payload richness per row
+
+Rows aren't flat records: each `Breed` carries 11 traits, coat, origin, ranges and up to 10 images with
+attribution. The cost is per-row richness, not row count.
+
+- `@shopify/flash-list` v2 recycles cells. `getItemType` keeps headers and cards in separate recycle
+  pools, and `overrideItemLayout` makes headers span all columns.
+- Cards are `memo`'d and derive only cheap values (size band, two temperament tags). The full `Breed`
+  object is passed by reference, never copied.
+- Filtering and sectioning (`buildBreedListItems`) run once per filter/search change, in memory, memoized.
+  Search is debounced 250 ms.
+- Images are fixed-size boxes (`aspectRatio`), so decoding never reflows a row. `LoadingImage` is keyed by
+  image id, so a recycled cell never flashes the previous breed's photo.
+- Columns: 2 on phones, 3 at ≥600 pt, 4 at ≥900 pt.
+
+## Navigation
+
+- React Navigation 7: a JS stack (`@react-navigation/stack`) with Tabs → BreedDetail, and
+  Filters as a modal.
+- Bottom tabs (Breeds, More) use a custom floating tab bar.
+- **Type-safe:** `RootStackParamList` / `TabParamList` plus a global `ReactNavigation.RootParamList`
+  declaration, so `navigate('BreedDetail', { breedId })` is checked at compile time.
+- **Deep links:** `tripare://breeds`, `tripare://breed/<id>`, `tripare://filters`, `tripare://more`.
+
+## Error handling
+
+- Every screen is wrapped in an `ErrorBoundary` (`withErrorBoundary` in `RootNavigator.tsx`) with a themed
+  "Try again" fallback.
+- Network and parse errors surface as banners or empty states. Persistence failures are swallowed:
+  the app falls back to the network.
+
+## Filters
+
+- Filter state lives in a Redux `filters` slice, so the list, the group row and the Filters modal share it.
+- Matching is OR within a category and AND across categories.
+- A breed missing the data a filter needs is excluded while that filter is on.
+- "Wire" matches `coat.type`, because the API never uses `wire` as a coat length.
+- **Size bands:** average adult weight across the male and female ranges.
+  - small: < 10 kg
+  - medium: < 25 kg
+  - large: < 45 kg
+  - giant: ≥ 45 kg
+
+## UI
+
+- **Theme:** `src/core/theme/colors.ts` holds light and dark tokens: a warm off-white canvas, white cards and
+  one orange accent. Users pick **System / Light / Dark** on the More tab. The choice persists, and System
+  follows the device.
+- **Sizing:** `react-native-size-matters` (`moderateScale`) for responsive spacing and type.
+- **Touch feedback:** `react-native-material-ripple`.
+- **Loading:** skeleton loaders match each component's footprint (cards, group row, detail). All of them
+  share one native-driver pulse animation.
+
+## Testing
+
+- Jest unit and integration tests in `src/__tests__`: mappers, filters, masonry layout, prefetch, the RTK
+  Query page merge with persistence and partial-sync merge, and app-level flows (online, offline start,
+  theme).
+- Maestro E2E: `.maestro/critical-flow.yaml` (iOS/Android) and `.maestro/offline-android.yaml`.
+- CI: GitHub Actions runs the typecheck, lint and tests.

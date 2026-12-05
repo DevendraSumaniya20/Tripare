@@ -1,62 +1,103 @@
 # Architecture
 
-Clean Architecture with three layers plus shared `core`. Dependencies point inward only:
-`presentation → domain ← data`. The domain layer has no React, React Native, or I/O imports.
+Clean Architecture with three layers plus shared `core` and a composition root (`app`).
+Dependencies point inward: `presentation → domain ← data`. `domain` is plain TypeScript with no React,
+React Native or I/O.
 
 ```mermaid
 flowchart LR
+  subgraph app [app: composition root]
+    App[App.tsx] --> Sync[useOfflineSync]
+    App --> Theme[useThemePreferencePersistence]
+    App --> Net[useNetworkListener]
+    App --> Prefetch[useImagePrefetch]
+  end
   subgraph presentation
-    Screens --> Hooks --> Store
+    Screens --> Hooks[hooks / useTheme]
+    Screens --> Store[(Redux store: filters, settings, network)]
+    Screens --> RTKHooks[RTK Query hooks]
   end
   subgraph domain
-    UseCases --> RepoInterfaces[Repository interfaces]
-    Entities
+    Entities[Breed, Group]
+    UseCases[breedFilters, breedList, breedSize]
   end
   subgraph data
-    RepoImpl[Repository impl] --> Remote[Dog API v2]
-    RepoImpl --> Local[(Local DB)]
-    RepoImpl --> Mappers
+    Api[dogApi: createApi] --> Base[baseQuery: fetch + retry]
+    Api --> Mappers[mappers: unknown → entities]
+    Api --> Local[catalogStorage: AsyncStorage]
   end
-  Hooks --> UseCases
-  RepoImpl -. implements .-> RepoInterfaces
+  Base -->|HTTPS| DogAPI[(dogapi.dog v2)]
+  Local --> Disk[(AsyncStorage)]
+  Screens --> UseCases
+  RTKHooks --> Api
+  Sync --> Local
+  Sync --> Api
+  Net --> Store
 ```
 
-Data flow: **API → Cache (local DB) → UI**. The UI always reads from the local cache; network sync writes into it.
+## Data flow: API → Cache → UI
+
+```mermaid
+sequenceDiagram
+  participant UI as Screens
+  participant RQ as RTK Query cache
+  participant AS as AsyncStorage
+  participant API as Dog API
+  Note over UI,AS: App launch
+  AS->>RQ: hydrate catalog/breeds + catalog/groups (upsertQueryData)
+  RQ->>UI: render list from disk (works offline)
+  Note over RQ,API: Online, or offline → online
+  RQ->>API: GET /breeds?page[number]=1&page[size]=48
+  RQ->>API: pages 2..6 in parallel (retry with backoff)
+  API-->>RQ: merged, de-duplicated, sorted EntityState<Breed>
+  RQ->>AS: save snapshot (merge over old snapshot if some pages failed)
+  RQ->>UI: re-render, "Last synced just now"
+```
+
+The UI only reads from the RTK Query cache. The network and the disk both write into that cache, never into
+the screens directly.
 
 ## Folder layout
 
 ```
 src/
-├── app/            # Composition root: App.tsx, providers (store, navigation container, network listener)
-├── core/           # Cross-cutting: config, errors, utils, theme
-├── domain/         # Pure TS: entities, repository interfaces, use cases
-├── data/           # remote (API client, DTOs), local (DB), mappers, repository impls
-├── presentation/   # navigation (typed stack), screens, components, hooks, store (Redux Toolkit)
+├── app/                      Composition root
+│   ├── App.tsx               Providers, theme, deep linking, hydration gate
+│   └── providers/            useOfflineSync, useNetworkListener, useThemePreferencePersistence, useImagePrefetch
+├── core/
+│   ├── config/api.ts         Base URL, page size, timeout, retry count
+│   ├── theme/                colors.ts (light/dark tokens), spacing, radius, font sizes, columns
+│   └── utils/                guards (unknown → typed), relative time, prefetch pool
+├── domain/
+│   ├── entities/             Breed, Group (camelCase, nullable where the API is incomplete)
+│   └── usecases/             breedFilters (matching), breedList (sections), breedSize (size bands)
+├── data/
+│   ├── remote/               dogApi (RTK Query endpoints), baseQuery (fetch + retry)
+│   ├── mappers/              JSON:API payloads → entities, tolerant of missing fields
+│   └── local/                keyValueStorage (typed JSON over AsyncStorage), catalogStorage (snapshot schema)
+├── presentation/
+│   ├── navigation/           Stack + floating tab bar, typed params
+│   ├── screens/              BreedList, BreedDetail, Filters, More
+│   ├── components/           Cards, chips, skeletons, masonry, viewer, error boundary…
+│   ├── hooks/                useTheme, useDebouncedValue, useNow
+│   └── store/                Redux store + filters / settings / network slices
 └── __tests__/
 ```
 
 ## Dependency rules
 
-- `domain` imports nothing from `data`, `presentation`, or `app`.
-- `data` imports `domain` (to implement its interfaces) and `core`.
-- `presentation` imports `domain` and `core`, never `data` directly.
-- `app` is the only place that wires concrete `data` implementations into `presentation`.
-- Exception: RTK Query. `src/data/remote/dogApi.ts` is both the API client and a Redux slice, so
-  `presentation` uses its generated hooks (`useGetBreedsQuery`, …) and the store registers its reducer.
-  Hooks return domain entities only. Raw JSON never leaves `data/mappers`.
+- `domain` imports nothing from `data`, `presentation` or `app`.
+- `data` imports `domain` and `core`.
+- `presentation` imports `domain` and `core`. **Exception:** RTK Query is both the API client and a Redux slice,
+  so screens use its generated hooks (`useGetBreedsQuery`…) and the store registers its reducer. Those hooks
+  return domain entities only; raw JSON never leaves `data/mappers`.
+- `app` wires it all together: it is the only layer that touches persistence and connectivity side effects.
 
-## API layer
+## Screens
 
-```
-src/core/config/api.ts        base URL, page size (48), timeout, retry count
-src/core/utils/guards.ts      unknown → typed narrowing helpers (no `any`)
-src/domain/entities/          Breed, Group: camelCase, nullable where the API is incomplete
-src/data/mappers/             JSON:API payload (unknown) → domain entity; drops records without id/name
-src/data/remote/baseQuery.ts  fetchBaseQuery + retry (exponential backoff; network/408/429/5xx only)
-src/data/remote/dogApi.ts     createApi: getBreeds, getBreedById, getGroups
-```
-
-`getBreeds` fetches page 1 to read `meta.pagination.records`, fetches the rest in parallel, and
-merges them into one normalized `EntityState<Breed>` (entity adapter, sorted by name, de-duplicated by id).
-A failure on page 1 fails the query. A failure on a later page returns the pages that succeeded plus
-`failedPages`, which drives the partial-failure banner. `getBreedById` upserts into the cached catalog.
+| Screen | Route | Highlights |
+|---|---|---|
+| Breed list | Tabs › Breeds (`tripare://breeds`) | debounced search, group "story" row, filter button + badge, sectioned FlashList grid, pull to refresh, sync label, offline / partial-failure banners, skeletons |
+| Filters | modal (`tripare://filters`) | groups, size bands, coat, hypoallergenic, minimum trait scores, live "Show N breeds" |
+| Breed detail | stack (`tripare://breed/<id>`) | progressive hero, Overview / Traits / Gallery tabs, masonry photos, full-screen viewer with attribution, safe-area header that fades in on scroll |
+| More | Tabs › More (`tripare://more`) | System / Light / Dark theme, offline data stats, Sync now, data credits |
