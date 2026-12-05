@@ -1,0 +1,23 @@
+# Offline-first check (Android emulator: airplane mode needs Android).
+# Run: maestro test .maestro/offline-android.yaml
+appId: com.tripare
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "\\d+ breeds"
+    timeout: 60000
+- setAirplaneMode: enabled
+- extendedWaitUntil:
+    visible: "You're offline.*"
+    timeout: 20000
+- takeScreenshot: 09-offline-banner
+# Cold start with no network: the catalog must come from AsyncStorage.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "\\d+ breeds"
+    timeout: 20000
+- assertVisible: "You're offline.*"
+- tapOn: "Hound"
+- assertVisible: "Hound Group"
+- setAirplaneMode: disabled

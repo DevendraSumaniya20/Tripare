@@ -1,0 +1,33 @@
+# Critical path: list loads -> search -> open a breed -> traits -> gallery -> photo viewer -> back.
+# Run: maestro test .maestro/critical-flow.yaml   (app installed on a booted simulator/emulator)
+appId: org.reactjs.native.example.Tripare
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Find your breed"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "\\d+ breeds"
+    timeout: 60000
+- tapOn: "Search breeds"
+- inputText: "Beagle"
+- extendedWaitUntil:
+    visible: "Beagle, .*"
+    timeout: 10000
+- tapOn: "Beagle, .*"
+- assertVisible: "Overview"
+- assertVisible: "Photos · \\d+"
+- tapOn: "Traits"
+- scrollUntilVisible:
+    element: "Good with children.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Gallery"
+    direction: UP
+- tapOn: "Gallery"
+- assertVisible: "\\d+ photos · tap to view"
+- tapOn: "Photo 1 of .*"
+- assertVisible: "License.*"
+- tapOn: "Close photo viewer"
+- tapOn: "Back"
+- assertVisible: "Find your breed"

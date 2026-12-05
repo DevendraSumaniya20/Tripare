@@ -1,0 +1,108 @@
+# Regenerates the README screenshots. Run from the repo root:
+#   maestro test .maestro/screenshots.yaml --test-output-dir /tmp/shots
+#   then copy /tmp/shots/**/takeScreenshot/*.png into docs/screenshots/
+appId: org.reactjs.native.example.Tripare
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "\\d+ breeds"
+    timeout: 60000
+- waitForAnimationToEnd
+
+# Light + dark list (theme set from the More tab)
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "More"
+      - extendedWaitUntil:
+          visible: "Appearance"
+          timeout: 4000
+- tapOn: "Light"
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "Breeds"
+      - extendedWaitUntil:
+          visible: "Find your breed"
+          timeout: 4000
+- takeScreenshot: 01-list-light
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "More"
+      - extendedWaitUntil:
+          visible: "Appearance"
+          timeout: 4000
+- takeScreenshot: 08-more
+- tapOn: "Dark"
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "Breeds"
+      - extendedWaitUntil:
+          visible: "Find your breed"
+          timeout: 4000
+- takeScreenshot: 02-list-dark
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "More"
+      - extendedWaitUntil:
+          visible: "Appearance"
+          timeout: 4000
+- tapOn: "Light"
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "Breeds"
+      - extendedWaitUntil:
+          visible: "Find your breed"
+          timeout: 4000
+
+# Filters
+- tapOn: "Filters"
+- tapOn: "Small"
+- tapOn: "Yes"
+- takeScreenshot: 03-filters-sheet
+- tapOn: "Show \\d+ breeds?"
+- takeScreenshot: 04-filters-applied
+- tapOn: "Filters, .*"
+- tapOn: "Reset"
+- tapOn: "Show \\d+ breeds?"
+
+# Detail
+- tapOn: "Search breeds"
+- inputText: "Beagle"
+- tapOn: "Beagle, .*"
+- waitForAnimationToEnd
+- takeScreenshot: 05-detail-overview
+- tapOn: "Traits"
+- scrollUntilVisible:
+    element: "Good with children.*"
+    direction: DOWN
+- takeScreenshot: 06-detail-traits
+- scrollUntilVisible:
+    element: "Gallery"
+    direction: UP
+- tapOn: "Gallery"
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: 07-detail-gallery
+- tapOn: "Back"
+
+# Back to following the device theme
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "More"
+      - extendedWaitUntil:
+          visible: "Appearance"
+          timeout: 4000
+- tapOn: "System"
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "Breeds"
+      - extendedWaitUntil:
+          visible: "Find your breed"
+          timeout: 4000
