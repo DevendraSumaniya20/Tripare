@@ -2,7 +2,6 @@ import { useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Animated,
-  Image,
   StyleSheet,
   Text,
   View,
@@ -21,7 +20,7 @@ import { fontSize, radius, spacing, type ColorTokens } from '../../../core/theme
 import { Chip } from '../../components/Chip';
 import { EmptyState } from '../../components/EmptyState';
 import { BackButton } from '../../components/IconButtons';
-import { LoadingImage } from '../../components/LoadingImage';
+import { HeroCarousel } from '../../components/HeroCarousel';
 import { MasonryGallery } from '../../components/MasonryGallery';
 import { BreedDetailSkeleton } from '../../components/Skeleton';
 import { SegmentedControl } from '../../components/SegmentedControl';
@@ -38,6 +37,7 @@ const TABS: { value: Tab; label: string }[] = [
 ];
 
 const CONTENT_MAX_WIDTH = 720;
+const SHEET_OVERLAP = radius.lg * 1.6;
 const HEADER_BAR_HEIGHT = moderateScale(52);
 const BACK_SIZE = moderateScale(40);
 const EXERCISE_SCALE_MAX = 120;
@@ -132,11 +132,12 @@ export default function BreedDetailScreen({
       >
         <View style={[styles.hero, { height: heroHeight }]}>
           {hero ? (
-            <>
-              {/* Progressive: medium is usually cached from the list; large replaces it once loaded. */}
-              <LoadingImage uri={hero.medium} />
-              <Image source={{ uri: hero.large }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-            </>
+            <HeroCarousel
+              images={breed.images}
+              width={width}
+              height={heroHeight}
+              bottomInset={SHEET_OVERLAP}
+            />
           ) : (
             <View style={styles.heroPlaceholder}>
               <Text style={styles.heroInitial}>{breed.name[0]}</Text>
@@ -352,7 +353,7 @@ const makeStyles = (c: ColorTokens) =>
     heroInitial: { fontSize: fontSize.display * 2, fontWeight: '800', color: c.accent },
     // The sheet slides up over the photo, like the reference profile card.
     sheet: {
-      marginTop: -radius.lg * 1.6,
+      marginTop: -SHEET_OVERLAP,
       borderTopLeftRadius: radius.lg * 1.6,
       borderTopRightRadius: radius.lg * 1.6,
       backgroundColor: c.background,

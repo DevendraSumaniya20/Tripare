@@ -29,3 +29,12 @@ test('tiles stagger: heights differ between neighbours', () => {
   const [left, right] = layoutMasonry([img('a'), img('b')], 100, 8);
   expect(left[0].height).not.toBe(right[0].height);
 });
+
+test('hero carousel advances and wraps to the first photo', () => {
+  const { nextSlide } = jest.requireActual<typeof import('../presentation/components/HeroCarousel')>(
+    '../presentation/components/HeroCarousel',
+  );
+  expect(nextSlide(0, 3)).toBe(1);
+  expect(nextSlide(2, 3)).toBe(0);
+  expect(nextSlide(0, 0)).toBe(0);
+});
