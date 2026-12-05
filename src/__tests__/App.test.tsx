@@ -1,7 +1,3 @@
-/**
- * @format
- */
-
 import React from 'react';
 import { Text } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';

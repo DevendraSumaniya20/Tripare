@@ -1,6 +1,3 @@
-# Regenerates the README screenshots. Run from the repo root:
-#   maestro test .maestro/screenshots.yaml --test-output-dir /tmp/shots
-#   then copy /tmp/shots/**/takeScreenshot/*.png into docs/screenshots/
 appId: org.reactjs.native.example.Tripare
 ---
 - launchApp

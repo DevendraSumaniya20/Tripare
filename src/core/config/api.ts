@@ -1,4 +1,3 @@
-// shortcut: hardcoded instead of read from .env; bare RN needs react-native-config to load .env, add it when a second environment exists.
 export const DOG_API_BASE_URL = 'https://dogapi.dog/api/v2';
 
 /** 283 breeds / 48 = 6 pages. The API default is 30/page (10 pages). */

@@ -1,8 +1,3 @@
-/**
- * Runs `load` over `urls` with at most `concurrency` in flight. Failures are ignored
- * (prefetch is best effort). Stops starting new work once `isCancelled()` returns true.
- * Resolves with how many loads succeeded.
- */
 export async function prefetchAll(
   urls: readonly string[],
   load: (url: string) => Promise<unknown>,

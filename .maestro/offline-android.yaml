@@ -1,5 +1,3 @@
-# Offline-first check (Android emulator: airplane mode needs Android).
-# Run: maestro test .maestro/offline-android.yaml
 appId: com.tripare
 ---
 - launchApp

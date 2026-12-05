@@ -101,7 +101,8 @@ Full breakdown, methodology and open items: [docs/PERFORMANCE.md](docs/PERFORMAN
   - masonry layout, hero carousel paging and prefetch pool;
   - app flows: online, offline start from saved data, theme switch.
 - **Maestro E2E** (`.maestro/`): search → open a breed → traits → gallery → photo viewer, plus an Android
-  offline cold-start flow. `screenshots.yaml` regenerates the images above.
+  offline cold-start flow. `screenshots.yaml` regenerates the images above: run it with
+  `--test-output-dir /tmp/shots`, then copy `/tmp/shots/**/takeScreenshot/*.png` into `docs/screenshots/`.
 - **CI:** GitHub Actions runs the typecheck, lint and tests on every push and PR.
 
 ## Project structure

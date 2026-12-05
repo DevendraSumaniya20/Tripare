@@ -5,6 +5,8 @@ Each decision lists what was chosen, why, and what was traded away.
 ## Framework: bare React Native CLI + TypeScript strict
 
 - React Native 0.88 (New Architecture), created with `@react-native-community/cli`. No Expo.
+- The API base URL lives in `src/core/config/api.ts`. `.env.example` documents it, but bare React Native
+  needs `react-native-config` to read `.env`; add it when a second environment (staging) exists.
 - `strict: true` via `@react-native/typescript-config`. No `any` in `src/`: untrusted JSON enters as
   `unknown` and is narrowed by the guards in `src/core/utils/guards.ts`.
 

@@ -1,5 +1,3 @@
-# Critical path: list loads -> search -> open a breed -> traits -> gallery -> photo viewer -> back.
-# Run: maestro test .maestro/critical-flow.yaml   (app installed on a booted simulator/emulator)
 appId: org.reactjs.native.example.Tripare
 ---
 - launchApp
