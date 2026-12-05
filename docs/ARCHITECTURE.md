@@ -66,7 +66,7 @@ src/
 │   └── providers/            useOfflineSync, useNetworkListener, useThemePreferencePersistence, useImagePrefetch
 ├── core/
 │   ├── config/api.ts         Base URL, page size, timeout, retry count
-│   ├── theme/                colors.ts (light/dark tokens), spacing, radius, font sizes, columns
+│   ├── theme/                colors.ts (light/dark tokens), fonts, spacing, radius, font sizes, columns
 │   └── utils/                guards (unknown → typed), relative time, prefetch pool
 ├── domain/
 │   ├── entities/             Breed, Group (camelCase, nullable where the API is incomplete)
@@ -78,9 +78,12 @@ src/
 ├── presentation/
 │   ├── navigation/           Stack + floating tab bar, typed params
 │   ├── screens/              BreedList, BreedDetail, Filters, More
-│   ├── components/           Cards, chips, skeletons, masonry, viewer, error boundary…
-│   ├── hooks/                useTheme, useDebouncedValue, useNow
-│   └── store/                Redux store + filters / settings / network slices
+│   ├── components/           BreedCard, Chip, Section / Card / InfoRow, skeletons, masonry, hero carousel,
+│   │                         image viewer, banners, empty states, error boundary
+│   ├── hooks/                useCatalog, useTheme, useDebouncedValue, useNow
+│   ├── store/                Redux store + filters / settings / network slices
+│   └── icons.ts              the 11 lucide icons in use, imported one by one
+├── test-utils/               mockFetch shared by the tests
 └── __tests__/
 ```
 
@@ -92,6 +95,8 @@ src/
   so screens use its generated hooks (`useGetBreedsQuery`…) and the store registers its reducer. Those hooks
   return domain entities only; raw JSON never leaves `data/mappers`.
 - `app` wires it all together: it is the only layer that touches persistence and connectivity side effects.
+- Screens read the catalog through `useCatalog` (sorted breed and group arrays plus the raw queries) and lay out
+  content with the shared `Section`, `Card` and `InfoRow`, so every screen has the same spacing and type.
 
 ## Screens
 

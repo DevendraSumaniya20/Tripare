@@ -34,6 +34,33 @@ maestro test .maestro/critical-flow.yaml      # E2E on a running simulator/emula
 maestro test .maestro/offline-android.yaml    # offline cold start (Android, uses airplane mode)
 ```
 
+### Run on a physical iPhone
+
+Sign with your own Apple team, build Release (the JS is bundled, so it runs without Metro), and install:
+
+```bash
+cd ios
+xcodebuild -workspace Tripare.xcworkspace -scheme Tripare -configuration Release \
+  -destination id=<DEVICE_UDID> -allowProvisioningUpdates \
+  DEVELOPMENT_TEAM=<YOUR_TEAM_ID> CODE_SIGN_STYLE=Automatic build
+xcrun devicectl device install app --device <DEVICE_UDID> \
+  ~/Library/Developer/Xcode/DerivedData/Tripare-*/Build/Products/Release-iphoneos/Tripare.app
+```
+
+On first launch, trust the developer certificate on the phone: **Settings → General → VPN & Device
+Management**. `xcrun devicectl list devices` shows the UDID.
+
+### Troubleshooting
+
+- **"Symbol not found" on launch, or `Undefined symbols … facebook::react::Sealable` when switching between
+  Debug and Release.** React Native swaps its prebuilt React, Hermes and dependency frameworks per
+  configuration and tracks the current flavour in `ios/Pods/*/.last_build_configuration`. `pod install` can
+  remove those markers while the Release flavour stays on disk. Write the real flavour into the markers
+  (`printf Release > ios/Pods/<pod>/.last_build_configuration` for `React-Core-prebuilt`, `hermes-engine` and
+  `ReactNativeDependencies`) and build again; the next build swaps in the correct frameworks.
+- **Adding a font:** drop the `.ttf` into `assets/fonts/` and run `npx react-native-asset` to link it on
+  both platforms.
+
 ## Architecture Overview
 
 The code follows Clean Architecture. `domain` holds plain TypeScript entities (`Breed`, `Group`) and use
@@ -78,6 +105,9 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Images:** list cards use the `medium` variant (450×600), prefetched after each sync on non-metered
   connections so the list has photos offline. `large` loads on demand for the detail hero carousel and the full-screen
   viewer. The native disk caches are capped at 150 MB on both platforms.
+- **UI:** a custom floating tab bar and screens built from small shared pieces (`Section`, `Card`, `InfoRow`,
+  `Chip`, skeletons). DM Serif Display for titles, `lucide-react-native` icons imported one by one so the
+  bundle only carries the 11 icons in use. Light/dark tokens meet WCAG AA contrast.
 
 All decisions and trade-offs: [docs/DECISIONS.md](docs/DECISIONS.md).
 
@@ -85,7 +115,7 @@ All decisions and trade-offs: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 | | |
 |---|---|
-| JS bundle (iOS, production) | 1.78 MB minified · 455 KB gzipped · app code 80 KB (4.6%) |
+| JS bundle (iOS, production) | 1.95 MB minified · 491 KB gzipped · app code 82 KB (4.3%) |
 | Startup with cached data | first frame 0.75–0.95 s · list on screen ~3 s (Android emulator, release) |
 | Memory | 140 MB idle → 189 MB after scrolling all 283 cards (Android emulator, release) |
 | FPS | emulator renders in software, so FPS needs a physical device ([why](docs/PERFORMANCE.md#fps-during-scroll)) |
@@ -100,6 +130,7 @@ Full breakdown, methodology and open items: [docs/PERFORMANCE.md](docs/PERFORMAN
   - the 6-page merge, persistence and partial-sync merge;
   - masonry layout, hero carousel paging and prefetch pool;
   - app flows: online, offline start from saved data, theme switch.
+  - `src/test-utils/mockFetch.ts` is the one fake `fetch` the API and app tests share.
 - **Maestro E2E** (`.maestro/`): search → open a breed → traits → gallery → photo viewer, plus an Android
   offline cold-start flow. `screenshots.yaml` regenerates the images above: run it with
   `--test-output-dir /tmp/shots`, then copy `/tmp/shots/**/takeScreenshot/*.png` into `docs/screenshots/`.
@@ -112,11 +143,13 @@ tripare/
 ├── docs/                ARCHITECTURE.md · DECISIONS.md · PERFORMANCE.md · screenshots/
 ├── src/
 │   ├── app/             composition root + providers
-│   ├── core/            config, theme tokens, utils
+│   ├── core/            config, theme tokens (colors, fonts, spacing), utils
 │   ├── domain/          entities + use cases
 │   ├── data/            RTK Query API, mappers, AsyncStorage
-│   ├── presentation/    screens, components, navigation, store
+│   ├── presentation/    screens, components, hooks, navigation, store, icons.ts
+│   ├── test-utils/      shared test helpers
 │   └── __tests__/
+├── assets/fonts/        DM Serif Display + OFL licence
 ├── .maestro/            E2E flows
 ├── .github/workflows/   CI
 ├── .env.example

@@ -166,7 +166,11 @@ attribution. The cost is per-row richness, not row count.
 - **Type:** screen titles, breed names and section headers use **DM Serif Display** (SIL Open Font
   License, `assets/fonts/OFL.txt` ships with it). Body text stays on the system font for legibility.
 - **Icons:** `lucide-react-native` on `react-native-svg`. The tab bar, search, filters, back, close,
-  empty states and banners all use one consistent stroke icon set.
+  empty states and banners all use one consistent stroke icon set. Icons are imported one by one through
+  `src/presentation/icons.ts`. Importing from the package root pulled in all ~1,800 icons (1.8 MB, half of the
+  bundle), because Metro does not tree-shake.
+- **Shared building blocks:** `Section`, `Card` and `InfoRow` (`components/Section.tsx`) are used by More,
+  Filters and the detail screen; `useCatalog` gives the list and Filters screens the same breed and group arrays.
 - **Copy:** short, plain labels ("Dog breeds", "You're offline. Showing saved breeds.", "No matches").
 - **Sizing:** `react-native-size-matters` (`moderateScale`) for responsive spacing and type.
 - **Touch feedback:** `react-native-material-ripple`.
@@ -177,6 +181,6 @@ attribution. The cost is per-row richness, not row count.
 
 - Jest unit and integration tests in `src/__tests__`: mappers, filters, masonry layout, prefetch, the RTK
   Query page merge with persistence and partial-sync merge, and app-level flows (online, offline start,
-  theme).
+  theme). The API and app tests share one fake `fetch` (`src/test-utils/mockFetch.ts`).
 - Maestro E2E: `.maestro/critical-flow.yaml` (iOS/Android) and `.maestro/offline-android.yaml`.
 - CI: GitHub Actions runs the typecheck, lint and tests.

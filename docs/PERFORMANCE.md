@@ -9,27 +9,39 @@ Production iOS bundle (`react-native bundle --dev false --minify true`):
 
 | | Size |
 |---|---:|
-| Minified JS (Hermes source) | **1.78 MB** (1,784,403 B) |
-| Gzipped | **455 KB** |
-| Modules | 1,093 |
+| Minified JS (Hermes source) | **1.95 MB** (1,952,247 B) |
+| Gzipped | **491 KB** |
+| Modules | 1,236 |
 
 Breakdown by package (from the bundle's source map):
 
 | Package | KB | Share |
 |---|---:|---:|
-| react-native | 731 | 42.0% |
-| react-native-gesture-handler | 169 | 9.7% |
-| @reduxjs/toolkit (incl. RTK Query) | 118 | 6.8% |
-| @react-navigation/core | 98 | 5.6% |
-| @shopify/flash-list | 85 | 4.9% |
-| **app code (`src/`)** | **80** | **4.6%** |
-| @react-navigation/stack | 62 | 3.6% |
-| @react-native/virtualized-lists | 57 | 3.3% |
-| react-native-screens | 55 | 3.1% |
-| @react-navigation/elements | 40 | 2.3% |
-| @react-navigation/native | 27 | 1.6% |
-| @react-navigation/bottom-tabs | 24 | 1.4% |
-| everything else | 195 | 11.2% |
+| react-native | 731 | 38.4% |
+| react-native-gesture-handler | 170 | 8.9% |
+| react-native-svg (icons) | 149 | 7.8% |
+| @reduxjs/toolkit (incl. RTK Query) | 118 | 6.2% |
+| @react-navigation/core | 98 | 5.2% |
+| @shopify/flash-list | 85 | 4.5% |
+| **app code (`src/`)** | **82** | **4.3%** |
+| @react-navigation/stack | 62 | 3.3% |
+| @react-native/virtualized-lists | 57 | 3.0% |
+| react-native-screens | 55 | 2.9% |
+| @react-navigation/elements | 40 | 2.1% |
+| @react-navigation/native | 27 | 1.4% |
+| @react-navigation/bottom-tabs | 24 | 1.3% |
+| everything else (incl. the 11 lucide icons) | 208 | 10.9% |
+
+History:
+
+| Change | Minified | Gzipped |
+|---|---:|---:|
+| Before icons and fonts | 1.78 MB | 455 KB |
+| `lucide-react-native` imported from the package root | 3.82 MB | 725 KB |
+| Icons imported one by one (`src/presentation/icons.ts`) | **1.95 MB** | **491 KB** |
+
+Metro does not tree-shake, so importing from the package root pulled in all ~1,800 lucide icons (1.8 MB).
+Importing each icon from its own file keeps only what the app renders.
 
 How to reproduce:
 
