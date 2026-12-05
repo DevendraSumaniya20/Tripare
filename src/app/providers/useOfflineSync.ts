@@ -3,13 +3,8 @@ import { loadBreeds, loadGroups } from '../../data/local/catalogStorage';
 import { breedsAdapter, dogApi, groupsAdapter } from '../../data/remote/dogApi';
 import { useAppDispatch, useAppSelector } from '../../presentation/store';
 
-/**
- * Offline-first sync:
- * 1. Seeds the RTK Query cache from AsyncStorage before any screen mounts (instant, works offline).
- * 2. Refetches from the network once hydrated and every time the connection comes back.
- * Saving happens inside the queries (see dogApi), so every successful sync is persisted.
- * Returns false until the cache is seeded.
- */
+// Seeds the cache from disk before any screen mounts, then syncs on start and on every reconnect.
+// Saving happens inside the queries (dogApi), so every successful sync is persisted.
 export function useOfflineSync(): boolean {
   const dispatch = useAppDispatch();
   const isOnline = useAppSelector(state => state.network.isOnline);
@@ -25,7 +20,10 @@ export function useOfflineSync(): boolean {
         if (storedBreeds) {
           await dispatch(
             dogApi.util.upsertQueryData('getBreeds', undefined, {
-              breeds: breedsAdapter.setAll(breedsAdapter.getInitialState(), storedBreeds.breeds),
+              breeds: breedsAdapter.setAll(
+                breedsAdapter.getInitialState(),
+                storedBreeds.breeds,
+              ),
               failedPages: [],
               fetchedAt: storedBreeds.savedAt,
             }),
@@ -36,7 +34,10 @@ export function useOfflineSync(): boolean {
             dogApi.util.upsertQueryData(
               'getGroups',
               undefined,
-              groupsAdapter.setAll(groupsAdapter.getInitialState(), storedGroups.groups),
+              groupsAdapter.setAll(
+                groupsAdapter.getInitialState(),
+                storedGroups.groups,
+              ),
             ),
           );
         }
@@ -55,8 +56,12 @@ export function useOfflineSync(): boolean {
       return;
     }
     // Skipped automatically by RTK Query if a screen already started the same request.
-    const breeds = dispatch(dogApi.endpoints.getBreeds.initiate(undefined, { forceRefetch: true }));
-    const groups = dispatch(dogApi.endpoints.getGroups.initiate(undefined, { forceRefetch: true }));
+    const breeds = dispatch(
+      dogApi.endpoints.getBreeds.initiate(undefined, { forceRefetch: true }),
+    );
+    const groups = dispatch(
+      dogApi.endpoints.getGroups.initiate(undefined, { forceRefetch: true }),
+    );
     return () => {
       breeds.unsubscribe();
       groups.unsubscribe();

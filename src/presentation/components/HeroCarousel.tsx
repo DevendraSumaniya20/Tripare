@@ -26,13 +26,10 @@ type Props = {
 
 const AUTOPLAY_MS = 4000;
 
-export const nextSlide = (index: number, count: number) => (count === 0 ? 0 : (index + 1) % count);
+export const nextSlide = (index: number, count: number) =>
+  count === 0 ? 0 : (index + 1) % count;
 
-/**
- * Auto-advancing photo pager for the detail hero. Pauses while the user is touching it, while the
- * screen is not focused, and entirely when the OS "Reduce Motion" setting is on.
- * Each slide shows the (usually cached) medium photo first, then the large one over it.
- */
+// Pauses while touched, when the screen is not focused, and when the OS Reduce Motion setting is on.
 export function HeroCarousel({ images, width, height, bottomInset }: Props) {
   const styles = useThemedStyles(makeStyles);
   const listRef = useRef<FlatList<BreedImage>>(null);
@@ -43,13 +40,22 @@ export function HeroCarousel({ images, width, height, bottomInset }: Props) {
   const focused = useIsFocused();
 
   useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(setReduceMotion)
+      .catch(() => undefined);
+    const sub = AccessibilityInfo.addEventListener(
+      'reduceMotionChanged',
+      setReduceMotion,
+    );
     return () => sub.remove();
   }, []);
 
   const autoplay =
-    images.length > 1 && focused && !dragging && !reduceMotion && viewerIndex === null;
+    images.length > 1 &&
+    focused &&
+    !dragging &&
+    !reduceMotion &&
+    viewerIndex === null;
 
   useEffect(() => {
     if (!autoplay) {
@@ -81,7 +87,11 @@ export function HeroCarousel({ images, width, height, bottomInset }: Props) {
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+        getItemLayout={(_, i) => ({
+          length: width,
+          offset: width * i,
+          index: i,
+        })}
         onScrollBeginDrag={() => setDragging(true)}
         onMomentumScrollEnd={onScrollEnd}
         initialNumToRender={1}
@@ -96,7 +106,11 @@ export function HeroCarousel({ images, width, height, bottomInset }: Props) {
             }. Opens full screen.`}
           >
             <LoadingImage uri={item.medium} />
-            <Image source={{ uri: item.large }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            <Image
+              source={{ uri: item.large }}
+              style={StyleSheet.absoluteFill}
+              resizeMode="cover"
+            />
           </Pressable>
         )}
       />
@@ -108,12 +122,19 @@ export function HeroCarousel({ images, width, height, bottomInset }: Props) {
           importantForAccessibility="no-hide-descendants"
         >
           {images.map((img, i) => (
-            <View key={img.id} style={[styles.dot, i === index && styles.dotActive]} />
+            <View
+              key={img.id}
+              style={[styles.dot, i === index && styles.dotActive]}
+            />
           ))}
         </View>
       ) : null}
 
-      <ImageViewer images={images} index={viewerIndex} onClose={() => setViewerIndex(null)} />
+      <ImageViewer
+        images={images}
+        index={viewerIndex}
+        onClose={() => setViewerIndex(null)}
+      />
     </View>
   );
 }
@@ -130,6 +151,11 @@ const makeStyles = (c: ColorTokens) =>
       borderRadius: radius.pill,
       backgroundColor: 'rgba(0,0,0,0.28)',
     },
-    dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.6)' },
+    dot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: 'rgba(255,255,255,0.6)',
+    },
     dotActive: { width: 18, backgroundColor: c.accent },
   });

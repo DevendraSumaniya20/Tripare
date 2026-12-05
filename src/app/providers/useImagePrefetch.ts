@@ -6,19 +6,15 @@ import { useAppSelector } from '../../presentation/store';
 
 const CONCURRENCY = 4;
 
-/**
- * Image cache policy:
- * - medium (450x600, ~60KB) of each breed's first photo is prefetched after every sync, so the
- *   list has photos offline (~17MB for 283 breeds). Skipped on metered connections.
- * - large (900x1200, ~200KB) is only fetched on demand (detail hero, full-screen viewer) and
- *   replaces medium once loaded.
- * The native HTTP / Fresco disk caches are capped at 150MB with LRU eviction.
- */
+// Prefetches each breed's first photo (medium) after a sync so the list has photos offline.
+// Skipped on metered connections. Policy and cache limits: docs/DECISIONS.md › Image caching.
 export function useImagePrefetch() {
   const fetchedAt = useAppSelector(
     state => dogApi.endpoints.getBreeds.select()(state).data?.fetchedAt,
   );
-  const catalog = useAppSelector(state => dogApi.endpoints.getBreeds.select()(state).data);
+  const catalog = useAppSelector(
+    state => dogApi.endpoints.getBreeds.select()(state).data,
+  );
   const isOnline = useAppSelector(state => state.network.isOnline);
   const isExpensive = useAppSelector(state => state.network.isExpensive);
 
@@ -30,7 +26,12 @@ export function useImagePrefetch() {
     const urls = breedSelectors
       .selectAll(catalog.breeds)
       .flatMap(b => (b.images[0] ? [b.images[0].medium] : []));
-    prefetchAll(urls, url => Image.prefetch(url), CONCURRENCY, () => cancelled);
+    prefetchAll(
+      urls,
+      url => Image.prefetch(url),
+      CONCURRENCY,
+      () => cancelled,
+    );
     return () => {
       cancelled = true;
     };
